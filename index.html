@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>সহজ দ্বীন শিক্ষা — Admin Site</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;padding:0 12px 90px;
+    font-family:'Hind Siliguri',system-ui,-apple-system,'Noto Sans Bengali','Segoe UI',sans-serif;
+    background:linear-gradient(170deg,#0c2b22,#071a14 60%);
+    color:#eef7ee;min-height:100vh;
+  }
+  .wrap{max-width:640px;margin:0 auto}
+  header{padding:22px 4px 14px}
+  header h1{margin:0;font-size:25px;line-height:1.3}
+  header p{margin:5px 0 0;color:#bfe3c8;font-size:14.5px;line-height:1.6}
+  .userbar{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .userbar .email{color:#f5c04e;font-size:14px;word-break:break-all;flex:1;min-width:140px}
+  .card{
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13);
+    border-radius:18px;padding:16px;margin:12px 0;
+  }
+  .card h2{margin:0 0 6px;font-size:19px}
+  .card .sub{color:#bfe3c8;font-size:13.5px;line-height:1.65;margin:0 0 8px}
+  label{display:block;font-size:14.5px;color:#bfe3c8;margin:14px 0 6px;font-weight:600}
+  input,textarea,select{
+    width:100%;padding:14px;border-radius:12px;font-size:16px;
+    border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.28);
+    color:#fff;font-family:inherit;
+  }
+  select option{color:#111}
+  textarea{min-height:88px;resize:vertical;line-height:1.8}
+  textarea.ar, .ar{
+    font-family:'Noto Naskh Arabic','Hind Siliguri',serif;
+    direction:rtl;text-align:right;font-size:21px;line-height:2;
+  }
+  input:focus,textarea:focus,select:focus{outline:2px solid #4ade80;border-color:#4ade80}
+  button{
+    font-family:inherit;cursor:pointer;border-radius:13px;
+    min-height:52px;padding:12px 16px;font-size:16px;font-weight:600;
+  }
+  button:disabled{opacity:.55;cursor:wait}
+  .btn-main{
+    width:100%;border:0;margin-top:18px;font-size:17.5px;font-weight:700;
+    background:linear-gradient(120deg,#f5c04e,#e8930c);color:#231600;
+  }
+  .btn-green{width:100%;border:0;margin-top:14px;background:linear-gradient(120deg,#16a34a,#0f766e);color:#fff}
+  .btn-ghost{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.25);color:#eef7ee}
+  .btn-danger{background:#7f1d1d;border:1px solid #b91c1c;color:#fff}
+  .btn-small{min-height:48px;padding:9px 13px;font-size:15px}
+  nav.tabs{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:8px 0 4px}
+  nav.tabs button{
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2);
+    color:#eef7ee;font-size:15.5px;line-height:1.35;
+  }
+  nav.tabs button.on{background:linear-gradient(120deg,#16a34a,#0f766e);border-color:#4ade80;font-weight:700}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .item{
+    background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.11);
+    border-radius:15px;padding:14px;margin:11px 0;
+  }
+  .item h3{margin:0 0 4px;font-size:17px;line-height:1.45}
+  .chips{display:flex;gap:7px;flex-wrap:wrap;margin:6px 0}
+  .chip{
+    font-size:12.5px;padding:3px 10px;border-radius:999px;
+    background:rgba(74,222,128,.14);border:1px solid rgba(74,222,128,.4);color:#bbf7d0;
+  }
+  .chip.gold{background:rgba(245,192,78,.13);border-color:rgba(245,192,78,.45);color:#fde68a}
+  .item .bn{font-size:15.5px;line-height:1.75;margin:7px 0;white-space:pre-wrap;word-break:break-word}
+  .item .ref{color:#bfe3c8;font-size:13.5px;margin:5px 0}
+  .item .meta{color:#8fb89c;font-size:12.5px;margin:5px 0}
+  .item .actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
+  .item .actions .wide{grid-column:1 / -1}
+  .empty{color:#bfe3c8;font-size:15px;line-height:1.7;padding:14px 2px;text-align:center}
+  .note{font-size:13.5px;color:#bfe3c8;line-height:1.75}
+  .note code, code.key{
+    background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18);
+    border-radius:7px;padding:1px 7px;font-size:13.5px;color:#fde68a;
+    font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;display:inline-block;
+  }
+  .count{color:#f5c04e;font-weight:700}
+  #toast{
+    position:fixed;left:12px;right:12px;bottom:14px;max-width:616px;margin:0 auto;
+    background:#14532d;border:1px solid #4ade80;color:#fff;
+    padding:15px 16px;border-radius:14px;text-align:center;font-size:15.5px;
+    line-height:1.6;display:none;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+  #toast.err{background:#7f1d1d;border-color:#f87171}
+  .passwrap{position:relative}
+  .passwrap button{
+    position:absolute;right:6px;top:50%;transform:translateY(-50%);
+    min-height:42px;padding:6px 12px;font-size:14px;
+    background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#eef7ee;
+  }
+  .passwrap input{padding-right:86px}
+  [hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🛠️ সহজ দ্বীন শিক্ষা — Admin Site</h1>
+    <p>এটা সম্পূর্ণ আলাদা সাইট। এখানে লিখে Publish করলেই লেখা সবার অ্যাপে পৌঁছে যাবে।</p>
+    <div class="userbar" id="userBar" hidden>
+      <span class="email" id="userEmail"></span>
+      <button type="button" class="btn-ghost btn-small" id="logoutBtn">🚪 Logout</button>
+    </div>
+  </header>
+
+  <!-- ============ LOGIN ============ -->
+  <section id="loginView">
+    <div class="card">
+      <h2>🔐 Admin Login</h2>
+      <p class="sub">Login ছাড়া এখানে কিছু দেখা বা লেখা যাবে না। শুধু তোমার নিজের admin account দিয়ে ঢোকো।</p>
+      <form id="loginForm">
+        <label for="loginEmail">Email</label>
+        <input id="loginEmail" type="email" autocomplete="username" placeholder="তোমার admin email" required>
+        <label for="loginPassword">Password</label>
+        <div class="passwrap">
+          <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password লেখো" required>
+          <button type="button" id="togglePass">দেখো</button>
+        </div>
+        <button type="submit" class="btn-main" id="loginBtn">Login করো</button>
+      </form>
+      <p class="note" style="margin-top:14px">
+        Account এখনো বানানো না থাকলে: Supabase Dashboard → <b>Authentication → Users → Add user</b>
+        দিয়ে নিজের email ও password বানিয়ে নাও। তারপর এখানে সেই email/password দিয়ে login করো।
+        Password কারো সঙ্গে share করো না।
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ APP (login-এর পর) ============ -->
+  <main id="appView" hidden>
+    <nav class="tabs">
+      <button type="button" data-tab="write" class="on">✍️ লেখা যোগ করো</button>
+      <button type="button" data-tab="list">📋 প্রকাশিত লেখা</button>
+      <button type="button" data-tab="backup">🗑️ Backup folder</button>
+      <button type="button" data-tab="hide">🙈 Built-in লুকানো</button>
+    </nav>
+
+    <!-- ---- লেখা যোগ / edit ---- -->
+    <section id="panel-write">
+      <div class="card">
+        <h2 id="formTitle">✍️ নতুন লেখা Publish করো</h2>
+        <p class="sub">লেখা হুবহু নিজে যাচাই করে বসাও। Publish করলেই অ্যাপে দেখাবে।</p>
+
+        <label for="fSection">১) কোন section-এ যাবে?</label>
+        <select id="fSection"></select>
+
+        <div id="duaCatWrap">
+          <label for="fDuaCategory">২) দোয়ার বিভাগ (অ্যাপের একই বিভাগ, একই order)</label>
+          <select id="fDuaCategory"></select>
+        </div>
+        <div id="otherCatWrap" hidden>
+          <label for="fOtherCategory">২) বিভাগ (ঐচ্ছিক — যেমন কিতাবের নাম)</label>
+          <input id="fOtherCategory" type="text" placeholder="না লিখলেও চলবে">
+        </div>
+
+        <label for="fTitle">৩) শিরোনাম</label>
+        <input id="fTitle" type="text" placeholder="শিরোনাম লেখো">
+
+        <label for="fArabic">৪) আরবি লেখা (জের-জবর-পেশসহ)</label>
+        <textarea id="fArabic" class="ar" dir="rtl" placeholder="আরবি লেখা এখানে"></textarea>
+
+        <label for="fBangla">৫) বাংলা অর্থ</label>
+        <textarea id="fBangla" placeholder="বাংলা অর্থ এখানে"></textarea>
+
+        <label for="fReference">৬) রেফারেন্স</label>
+        <input id="fReference" type="text" placeholder="কিতাবের নাম ও নম্বর">
+
+        <button type="button" class="btn-main" id="publishBtn">⬆ Publish করো — অ্যাপে upload হবে</button>
+        <button type="button" class="btn-ghost" id="cancelEditBtn" hidden style="width:100%;margin-top:10px">✖ Edit বাতিল করো</button>
+      </div>
+    </section>
+
+    <!-- ---- প্রকাশিত লেখা ---- -->
+    <section id="panel-list" hidden>
+      <div class="card">
+        <h2>📋 প্রকাশিত লেখা</h2>
+        <p class="sub">Section ও বিভাগ বেছে দেখো। ⬆ ⬇ দিয়ে অ্যাপে দেখানোর ক্রম বদলানো যাবে
+          (দোয়ার ক্ষেত্রে আগে নির্দিষ্ট বিভাগ বাছাই করো)। Remove করলে লেখা Backup folder-এ যাবে, একেবারে মুছবে না।</p>
+        <div class="row2">
+          <div>
+            <label for="listSection">Section</label>
+            <select id="listSection"></select>
+          </div>
+          <div>
+            <label for="listCategory">বিভাগ</label>
+            <select id="listCategory"></select>
+          </div>
+        </div>
+        <button type="button" class="btn-ghost" id="refreshListBtn" style="width:100%;margin-top:14px">🔄 নতুন করে load করো</button>
+        <p class="sub" style="margin-top:12px">মোট দেখাচ্ছে: <span class="count" id="listCount">০</span>টি</p>
+        <div id="listBox"></div>
+      </div>
+    </section>
+
+    <!-- ---- Backup folder ---- -->
+    <section id="panel-backup" hidden>
+      <div class="card">
+        <h2>🗑️ Backup folder</h2>
+        <p class="sub">Remove করা লেখা এখানে থাকে, অ্যাপে দেখায় না।
+          ♻️ Restore করলে আবার অ্যাপে ফিরে যাবে।
+          স্থায়ীভাবে মুছলে আর কখনো ফেরত আনা যাবে না।</p>
+        <button type="button" class="btn-ghost" id="refreshBackupBtn" style="width:100%">🔄 নতুন করে load করো</button>
+        <p class="sub" style="margin-top:12px">Backup-এ আছে: <span class="count" id="backupCount">০</span>টি</p>
+        <div id="backupBox"></div>
+      </div>
+    </section>
+
+    <!-- ---- Built-in লুকানো ---- -->
+    <section id="panel-hide" hidden>
+      <div class="card">
+        <h2>🙈 অ্যাপের ভিতরের (built-in) লেখা লুকানো</h2>
+        <p class="note">
+          অ্যাপের ভিতরে আগে থেকে থাকা কোনো দোয়া/হাদিস সবার অ্যাপ থেকে লুকাতে চাইলে
+          ওই item-এর <b>key</b> এখানে লিখে যোগ করো। অ্যাপ এই list পড়ে ওই item দেখাবে না।
+          পরে Unhide করলেই আবার দেখাবে — আসল লেখা মোছে না, শুধু লুকানো থাকে।
+        </p>
+        <p class="note">
+          Key লেখার নিয়ম (ছোট হাতের English অক্ষর ও নম্বর, মাঝে <code>-</code>):
+        </p>
+        <p class="note">
+          • দোয়া: <code>dua-123</code> — <code>dua-</code>-এর পর ওই দোয়ার নম্বর<br>
+          • হাদিস: <code>hadith-bukhari-45</code> — <code>hadith-</code>-এর পর কিতাবের নাম ও হাদিস নম্বর<br>
+          &nbsp;&nbsp;কিতাবের নাম: <code>bukhari</code>, <code>muslim</code>, <code>abudawud</code>,
+          <code>tirmidhi</code>, <code>nasai</code>, <code>ibnmajah</code><br>
+          &nbsp;&nbsp;যেমন: <code>hadith-muslim-12</code>, <code>hadith-abudawud-7</code><br>
+          • তাসবিহ: <code>tasbih-1</code> — <code>tasbih-</code>-এর পর নম্বর
+        </p>
+        <p class="note">⚠️ Key ভুল লিখলে কিছুই লুকাবে না। নম্বরটা অ্যাপে ওই item-এর নম্বরের সঙ্গে মিলিয়ে নাও।</p>
+
+        <label for="hideKey">Item key</label>
+        <input id="hideKey" type="text" placeholder="যেমন: dua-123" autocomplete="off" autocapitalize="none" spellcheck="false">
+        <label for="hideLabel">নিজের বোঝার জন্য নাম (ঐচ্ছিক)</label>
+        <input id="hideLabel" type="text" placeholder="কোনটা লুকাচ্ছো, নিজের জন্য লিখে রাখো">
+        <button type="button" class="btn-green" id="addHideBtn">🙈 এই item লুকিয়ে ফেলো</button>
+      </div>
+      <div class="card">
+        <h2>লুকানো item-এর list</h2>
+        <button type="button" class="btn-ghost" id="refreshHiddenBtn" style="width:100%">🔄 নতুন করে load করো</button>
+        <p class="sub" style="margin-top:12px">লুকানো আছে: <span class="count" id="hiddenCount">০</span>টি</p>
+        <div id="hiddenBox"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script>
+'use strict';
+
+/* ================= Supabase ================= */
+var SUPABASE_URL = 'https://qdepgqhndhgrgzpyodup.supabase.co';
+var SUPABASE_KEY = 'sb_publishable_snOdZAmm23Fq0_QrpgdRyA_NvskeG-9';
+var SESSION_KEY = 'shohoj-deen-admin-session';
+
+/* ================= Section ও দোয়ার বিভাগ =================
+   বিভাগের নাম ও order অ্যাপের asset-এর cat নামের হুবহু একই।
+   বানান বদলালে অ্যাপে ওই বিভাগে লেখা দেখাবে না। */
+var SECTIONS = [
+  { v: 'dua',        label: 'সহি দোয়া' },
+  { v: 'hadith',     label: 'হাদিস' },
+  { v: 'tasbih',     label: 'তাসবিহ' },
+  { v: 'quran_note', label: 'কুরআন নোট' }
+];
+var DUA_CATEGORIES = [
+  'ঘুম',
+  'সকাল - সন্ধ্যা',
+  'পরিবার',
+  'সামাজিক',
+  'রামাদান - সিয়াম',
+  'হজ্জ - উমরা',
+  'পবিত্রতা',
+  'সালাত',
+  'খাদ্য ও পানীয়',
+  'সম্পত্তি - রিজিক',
+  'সফর',
+  'প্রকৃতি',
+  'শুকরিয়া - অনুতাপ',
+  'অসুস্থতা - মৃত্যু',
+  'আশ্রয় প্রার্থনা',
+  'কুরআনের দোয়া',
+  'রুকইয়াহ',
+  'কাপড় পরিধান'
+];
+
+/* ================= State ================= */
+var session = loadSession();   // {access_token, refresh_token, expires_at, email}
+var items = [];                // প্রকাশিত (deleted = false)
+var backupItems = [];          // Backup folder (deleted = true)
+var hiddenItems = [];
+var editingId = null;
+var busy = false;
+var toastTimer = null;
+
+function $(id) { return document.getElementById(id); }
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function sectionLabel(v) {
+  for (var i = 0; i < SECTIONS.length; i++) if (SECTIONS[i].v === v) return SECTIONS[i].label;
+  return v || '';
+}
+function bnNum(n) { return Number(n).toLocaleString('bn-BD'); }
+function fmtDate(x) {
+  if (!x) return '';
+  var d = new Date(x);
+  return isNaN(d.getTime()) ? '' : d.toLocaleString('bn-BD');
+}
+function toast(msg, isError) {
+  var t = $('toast');
+  t.textContent = msg;
+  t.className = isError ? 'err' : '';
+  t.style.display = 'block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.style.display = 'none'; }, isError ? 7000 : 3500);
+}
+
+/* ================= Session ================= */
+function loadSession() {
+  try {
+    var raw = localStorage.getItem(SESSION_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+function saveSession(data, email) {
+  session = {
+    access_token: data.access_token,
+    refresh_token: data.refresh_token,
+    expires_at: Date.now() + (Number(data.expires_in) || 3600) * 1000,
+    email: email || (data.user && data.user.email) || (session && session.email) || ''
+  };
+  try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (e) {}
+}
+function clearSession() {
+  session = null;
+  try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+}
+
+/* ================= Error → পরিষ্কার বাংলা ================= */
+function banglaError(status, data) {
+  var msg = '';
+  if (data) msg = data.message || data.error_description || data.error || data.hint || data.details || '';
+  var code = (data && data.code) || '';
+  var all = code + ' ' + msg;
+
+  if (/PGRST205|Could not find the table|relation .* does not exist|schema cache/i.test(all)) {
+    return 'Database table তৈরি হয়নি। Supabase Dashboard → SQL Editor-এ গিয়ে setup.sql ফাইলের ' +
+           'পুরো লেখা paste করে Run করো, তারপর এখানে আবার চেষ্টা করো।';
+  }
+  if (/23505|duplicate key|already exists/i.test(all)) {
+    return 'এটা আগেই যোগ করা আছে, তাই আবার যোগ হলো না।';
+  }
+  if (/42501|row-level security|permission denied/i.test(all)) {
+    return 'অনুমতি পাওয়া যাচ্ছে না। Login করা আছে কিনা দেখো, আর Supabase-এ setup.sql ' +
+           'Run করা হয়েছে কিনা নিশ্চিত হও।';
+  }
+  if (/invalid login credentials|invalid_grant/i.test(all)) {
+    return 'Email অথবা password ভুল হয়েছে। ঠিক করে আবার লেখো।';
+  }
+  if (/email not confirmed/i.test(all)) {
+    return 'এই email এখনো confirm করা হয়নি। Supabase Dashboard → Authentication → Users-এ গিয়ে confirm করো।';
+  }
+  if (status === 401 || status === 403) {
+    return 'Login-এর মেয়াদ শেষ হয়ে গেছে অথবা অনুমতি নেই। আবার login করে চেষ্টা করো।';
+  }
+  return 'সমস্যা হয়েছে' + (msg ? ': ' + msg : '। একটু পরে আবার চেষ্টা করো।');
+}
+
+/* ================= REST helper ================= */
+function parseBody(text) {
+  if (!text) return null;
+  try { return JSON.parse(text); } catch (e) { return { message: text }; }
+}
+
+async function refreshSession() {
+  if (!session || !session.refresh_token) return false;
+  try {
+    var res = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=refresh_token', {
+      method: 'POST',
+      headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: session.refresh_token })
+    });
+    var data = parseBody(await res.text());
+    if (!res.ok || !data || !data.access_token) return false;
+    saveSession(data);
+    return true;
+  } catch (e) { return false; }
+}
+
+/* সব REST call: /rest/v1/... , apikey + Bearer access_token,
+   লেখার call-এ Prefer: return=representation */
+async function api(path, opts, isRetry) {
+  opts = opts || {};
+  var method = opts.method || 'GET';
+  var headers = {
+    'apikey': SUPABASE_KEY,
+    'Authorization': 'Bearer ' + ((session && session.access_token) || SUPABASE_KEY)
+  };
+  if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
+  if (method !== 'GET') headers['Prefer'] = 'return=representation';
+
+  var res;
+  try {
+    res = await fetch(SUPABASE_URL + path, {
+      method: method,
+      headers: headers,
+      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined
+    });
+  } catch (e) {
+    throw new Error('Internet connection পাওয়া যাচ্ছে না। Connection ঠিক করে আবার চেষ্টা করো।');
+  }
+  var data = parseBody(await res.text());
+
+  if (!res.ok) {
+    if (res.status === 401 && !isRetry && await refreshSession()) {
+      return api(path, opts, true);
+    }
+    if (res.status === 401) {
+      clearSession();
+      showLogin();
+    }
+    throw new Error(banglaError(res.status, data));
+  }
+  return data;
+}
+
+/* ================= Login / Logout ================= */
+async function doLogin(ev) {
+  ev.preventDefault();
+  var email = $('loginEmail').value.trim();
+  var password = $('loginPassword').value;
+  if (!email || !password) { toast('Email আর password দুটোই লেখো।', true); return; }
+  var btn = $('loginBtn');
+  btn.disabled = true; btn.textContent = 'Login হচ্ছে…';
+  try {
+    var res;
+    try {
+      res = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=password', {
+        method: 'POST',
+        headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email, password: password })
+      });
+    } catch (e) {
+      throw new Error('Internet connection পাওয়া যাচ্ছে না। Connection ঠিক করে আবার চেষ্টা করো।');
+    }
+    var data = parseBody(await res.text());
+    if (!res.ok || !data || !data.access_token) {
+      throw new Error(banglaError(res.status, data));
+    }
+    saveSession(data, email);
+    $('loginPassword').value = '';
+    showApp();
+    toast('✅ Login হয়েছে। এখন লেখা Publish করতে পারো।');
+    await loadAll();
+  } catch (err) {
+    toast(err.message, true);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Login করো';
+  }
+}
+
+async function doLogout() {
+  var token = session && session.access_token;
+  clearSession();
+  showLogin();
+  toast('Logout করা হয়েছে।');
+  if (token) {
+    try {
+      await fetch(SUPABASE_URL + '/auth/v1/logout', {
+        method: 'POST',
+        headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + token }
+      });
+    } catch (e) { /* local session ইতিমধ্যে মোছা হয়েছে */ }
+  }
+}
+
+function showLogin() {
+  $('loginView').hidden = false;
+  $('appView').hidden = true;
+  $('userBar').hidden = true;
+}
+function showApp() {
+  $('loginView').hidden = true;
+  $('appView').hidden = false;
+  $('userBar').hidden = false;
+  $('userEmail').textContent = session && session.email ? '👤 ' + session.email : '';
+}
+
+/* ================= Tabs ================= */
+function switchTab(name) {
+  var btns = document.querySelectorAll('nav.tabs button');
+  btns.forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === name); });
+  ['write', 'list', 'backup', 'hide'].forEach(function (t) {
+    $('panel-' + t).hidden = t !== name;
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (name === 'list') loadItems().catch(function (e) { toast(e.message, true); });
+  if (name === 'backup') loadBackup().catch(function (e) { toast(e.message, true); });
+  if (name === 'hide') loadHidden().catch(function (e) { toast(e.message, true); });
+}
+
+/* ================= Form ================= */
+function buildSelects() {
+  $('fSection').innerHTML = SECTIONS.map(function (s) {
+    return '<option value="' + s.v + '">' + esc(s.label) + '</option>';
+  }).join('');
+  $('fDuaCategory').innerHTML = DUA_CATEGORIES.map(function (c) {
+    return '<option value="' + esc(c) + '">' + esc(c) + '</option>';
+  }).join('');
+  $('listSection').innerHTML = '<option value="">সব section</option>' + SECTIONS.map(function (s) {
+    return '<option value="' + s.v + '">' + esc(s.label) + '</option>';
+  }).join('');
+  $('listSection').value = 'dua';
+  onSectionChange();
+  populateListCategories();
+}
+function onSectionChange() {
+  var isDua = $('fSection').value === 'dua';
+  $('duaCatWrap').hidden = !isDua;
+  $('otherCatWrap').hidden = isDua;
+}
+function formCategory() {
+  if ($('fSection').value === 'dua') return $('fDuaCategory').value;
+  var v = $('fOtherCategory').value.trim();
+  return v ? v : null;
+}
+function clearForm() {
+  $('fTitle').value = '';
+  $('fArabic').value = '';
+  $('fBangla').value = '';
+  $('fReference').value = '';
+  editingId = null;
+  $('formTitle').textContent = '✍️ নতুন লেখা Publish করো';
+  $('publishBtn').textContent = '⬆ Publish করো — অ্যাপে upload হবে';
+  $('cancelEditBtn').hidden = true;
+}
+
+async function nextSortOrder(section, category) {
+  var q = '/rest/v1/content_items?select=sort_order&deleted=eq.false' +
+          '&section=eq.' + encodeURIComponent(section) +
+          (category ? '&category=eq.' + encodeURIComponent(category) : '&category=is.null') +
+          '&order=sort_order.desc&limit=1';
+  var rows = await api(q);
+  if (rows && rows.length) return (Number(rows[0].sort_order) || 0) + 10;
+  return 10;
+}
+
+async function doPublish() {
+  if (busy) return;
+  var title = $('fTitle').value.trim();
+  var arabic = $('fArabic').value.trim();
+  var bangla = $('fBangla').value.trim();
+  if (!title) { toast('আগে শিরোনাম লেখো।', true); $('fTitle').focus(); return; }
+  if (!arabic && !bangla) {
+    toast('আরবি অথবা বাংলা — অন্তত একটা লেখো।', true);
+    return;
+  }
+  var payload = {
+    section: $('fSection').value,
+    category: formCategory(),
+    title: title,
+    arabic: arabic || null,
+    bangla: bangla || null,
+    reference: $('fReference').value.trim() || null
+  };
+  var btn = $('publishBtn');
+  busy = true; btn.disabled = true;
+  btn.textContent = editingId ? 'Save হচ্ছে…' : 'Publish হচ্ছে…';
+  try {
+    if (editingId) {
+      payload.updated_at = new Date().toISOString();
+      await api('/rest/v1/content_items?id=eq.' + encodeURIComponent(editingId),
+                { method: 'PATCH', body: payload });
+      toast('✅ পরিবর্তন Save হয়েছে — অ্যাপে update হয়ে যাবে।');
+    } else {
+      payload.sort_order = await nextSortOrder(payload.section, payload.category);
+      await api('/rest/v1/content_items', { method: 'POST', body: payload });
+      toast('✅ Publish হলো — ' + sectionLabel(payload.section) + '-এ upload হয়ে গেছে।');
+    }
+    /* List-এ ঠিক ওই section/বিভাগ দেখাও, যাতে নিজে check করতে পারো */
+    $('listSection').value = payload.section;
+    await loadItems();
+    populateListCategories();
+    $('listCategory').value = payload.category || '';
+    renderList();
+    clearForm();
+    switchTab('list');
+  } catch (err) {
+    toast(err.message, true);
+  } finally {
+    busy = false; btn.disabled = false;
+    if (!editingId) btn.textContent = '⬆ Publish করো — অ্যাপে upload হবে';
+    else btn.textContent = '💾 পরিবর্তন Save করো';
+  }
+}
+
+function startEdit(id) {
+  var it = null;
+  items.forEach(function (x) { if (x.id === id) it = x; });
+  if (!it) { toast('লেখাটা পাওয়া যাচ্ছে না। List নতুন করে load করো।', true); return; }
+  editingId = id;
+  $('fSection').value = it.section;
+  onSectionChange();
+  if (it.section === 'dua') {
+    if (DUA_CATEGORIES.indexOf(it.category) >= 0) $('fDuaCategory').value = it.category;
+  } else {
+    $('fOtherCategory').value = it.category || '';
+  }
+  $('fTitle').value = it.title || '';
+  $('fArabic').value = it.arabic || '';
+  $('fBangla').value = it.bangla || '';
+  $('fReference').value = it.reference || '';
+  $('formTitle').textContent = '✏️ লেখা Edit করো';
+  $('publishBtn').textContent = '💾 পরিবর্তন Save করো';
+  $('cancelEditBtn').hidden = false;
+  switchTab('write');
+  toast('Edit mode চালু — বদলে Save করো।');
+}
+
+/* ================= প্রকাশিত list ================= */
+async function loadItems() {
+  var rows = await api('/rest/v1/content_items?select=*&deleted=eq.false' +
+                       '&order=sort_order.asc,created_at.asc');
+  items = rows || [];
+  populateListCategories();
+  renderList();
+}
+function populateListCategories() {
+  var sel = $('listCategory');
+  var keep = sel.value;
+  var section = $('listSection').value;
+  var cats = [];
+  if (section === 'dua' || section === '') cats = DUA_CATEGORIES.slice();
+  items.forEach(function (it) {
+    if (it.category && (section === '' || it.section === section) && cats.indexOf(it.category) < 0) {
+      cats.push(it.category);
+    }
+  });
+  sel.innerHTML = '<option value="">সব বিভাগ</option>' + cats.map(function (c) {
+    return '<option value="' + esc(c) + '">' + esc(c) + '</option>';
+  }).join('');
+  sel.value = cats.indexOf(keep) >= 0 ? keep : '';
+}
+function filteredItems() {
+  var section = $('listSection').value;
+  var category = $('listCategory').value;
+  return items.filter(function (it) {
+    if (section && it.section !== section) return false;
+    if (category && it.category !== category) return false;
+    return true;
+  }).sort(function (a, b) {
+    var d = (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0);
+    if (d !== 0) return d;
+    return String(a.created_at || '').localeCompare(String(b.created_at || ''));
+  });
+}
+function canReorder() {
+  var section = $('listSection').value;
+  if (!section) return false;                       // সব section মিলিয়ে ক্রম হয় না
+  if (section === 'dua' && !$('listCategory').value) return false; // দোয়ায় বিভাগ বাছাই লাগবে
+  return true;
+}
+function itemCard(it, actionsHtml) {
+  return '<div class="item">' +
+    '<h3>' + esc(it.title) + '</h3>' +
+    '<div class="chips"><span class="chip">' + esc(sectionLabel(it.section)) + '</span>' +
+    (it.category ? '<span class="chip gold">' + esc(it.category) + '</span>' : '') + '</div>' +
+    (it.arabic ? '<div class="ar">' + esc(it.arabic) + '</div>' : '') +
+    (it.bangla ? '<div class="bn">' + esc(it.bangla) + '</div>' : '') +
+    (it.reference ? '<div class="ref">📌 রেফারেন্স: ' + esc(it.reference) + '</div>' : '') +
+    '<div class="actions">' + actionsHtml + '</div></div>';
+}
+function renderList() {
+  var list = filteredItems();
+  $('listCount').textContent = bnNum(list.length);
+  if (!list.length) {
+    $('listBox').innerHTML = '<div class="empty">এখানে এখনো কোনো লেখা নেই।<br>' +
+      '“✍️ লেখা যোগ করো” থেকে Publish করলে এখানে দেখাবে।</div>';
+    return;
+  }
+  var reorder = canReorder();
+  $('listBox').innerHTML = list.map(function (it, i) {
+    var upDis = (!reorder || i === 0) ? ' disabled' : '';
+    var downDis = (!reorder || i === list.length - 1) ? ' disabled' : '';
+    var actions =
+      '<button type="button" class="btn-ghost btn-small" data-act="up" data-id="' + esc(it.id) + '"' + upDis + '>⬆ উপরে</button>' +
+      '<button type="button" class="btn-ghost btn-small" data-act="down" data-id="' + esc(it.id) + '"' + downDis + '>⬇ নিচে</button>' +
+      '<button type="button" class="btn-ghost btn-small" data-act="edit" data-id="' + esc(it.id) + '">✏️ Edit করো</button>' +
+      '<button type="button" class="btn-danger btn-small" data-act="remove" data-id="' + esc(it.id) + '">🗑️ Remove (Backup-এ যাবে)</button>';
+    return itemCard(it, actions);
+  }).join('') + (reorder ? '' :
+    '<p class="note" style="margin-top:10px">⬆ ⬇ দিয়ে ক্রম বদলাতে উপরে নির্দিষ্ট section' +
+    ($('listSection').value === 'dua' || !$('listSection').value ? ' ও বিভাগ' : '') + ' বাছাই করো।</p>');
+}
+
+async function patchItem(id, body) {
+  return api('/rest/v1/content_items?id=eq.' + encodeURIComponent(id),
+             { method: 'PATCH', body: body });
+}
+
+async function moveItem(id, dir) {
+  if (busy) return;
+  var list = filteredItems();
+  var idx = -1;
+  list.forEach(function (x, i) { if (x.id === id) idx = i; });
+  var other = idx + dir;
+  if (idx < 0 || other < 0 || other >= list.length) return;
+  var a = list[idx], b = list[other];
+  busy = true;
+  try {
+    if ((Number(a.sort_order) || 0) === (Number(b.sort_order) || 0)) {
+      /* ক্রমের নম্বর একই হয়ে গেলে পুরো list-এর নম্বর নতুন করে সাজিয়ে দাও */
+      var reordered = list.slice();
+      reordered[idx] = b; reordered[other] = a;
+      for (var i = 0; i < reordered.length; i++) {
+        var want = (i + 1) * 10;
+        if ((Number(reordered[i].sort_order) || 0) !== want) {
+          await patchItem(reordered[i].id, { sort_order: want });
+        }
+      }
+    } else {
+      await patchItem(a.id, { sort_order: Number(b.sort_order) || 0 });
+      await patchItem(b.id, { sort_order: Number(a.sort_order) || 0 });
+    }
+    await loadItems();
+    toast('✅ ক্রম বদলানো হলো।');
+  } catch (err) {
+    toast(err.message, true);
+  } finally { busy = false; }
+}
+
+async function removeItem(id) {
+  var it = null;
+  items.forEach(function (x) { if (x.id === id) it = x; });
+  if (!confirm('“' + (it ? it.title : '') + '” Remove করবে?\n' +
+               'লেখাটা অ্যাপ থেকে সরে Backup folder-এ থাকবে, সেখান থেকে restore করা যাবে।')) return;
+  try {
+    await patchItem(id, { deleted: true, updated_at: new Date().toISOString() });
+    await loadItems();
+    toast('🗑️ Backup folder-এ রাখা হলো। অ্যাপে আর দেখাবে না।');
+  } catch (err) { toast(err.message, true); }
+}
+
+/* ================= Backup folder ================= */
+async function loadBackup() {
+  var rows = await api('/rest/v1/content_items?select=*&deleted=eq.true' +
+                       '&order=updated_at.desc');
+  backupItems = rows || [];
+  renderBackup();
+}
+function renderBackup() {
+  $('backupCount').textContent = bnNum(backupItems.length);
+  if (!backupItems.length) {
+    $('backupBox').innerHTML = '<div class="empty">Backup folder খালি।<br>' +
+      'Remove করা লেখা এখানে এসে জমবে।</div>';
+    return;
+  }
+  $('backupBox').innerHTML = backupItems.map(function (it) {
+    var actions =
+      '<button type="button" class="btn-ghost btn-small" data-act="restore" data-id="' + esc(it.id) + '">♻️ Restore করো</button>' +
+      '<button type="button" class="btn-danger btn-small" data-act="purge" data-id="' + esc(it.id) + '">❌ স্থায়ীভাবে মুছো</button>';
+    return itemCard(it, actions) ;
+  }).join('');
+}
+async function restoreItem(id) {
+  try {
+    await patchItem(id, { deleted: false, updated_at: new Date().toISOString() });
+    await loadBackup();
+    toast('♻️ Restore হলো — লেখা আবার অ্যাপে দেখাবে।');
+  } catch (err) { toast(err.message, true); }
+}
+async function purgeItem(id) {
+  var it = null;
+  backupItems.forEach(function (x) { if (x.id === id) it = x; });
+  if (!confirm('“' + (it ? it.title : '') + '” স্থায়ীভাবে মুছে ফেলবে?\n' +
+               'এটা আর কখনো ফেরত আনা যাবে না।')) return;
+  if (!confirm('আবার নিশ্চিত করো — সত্যিই একেবারে মুছে ফেলবে?')) return;
+  try {
+    await api('/rest/v1/content_items?id=eq.' + encodeURIComponent(id), { method: 'DELETE' });
+    await loadBackup();
+    toast('❌ স্থায়ীভাবে মুছে ফেলা হলো।');
+  } catch (err) { toast(err.message, true); }
+}
+
+/* ================= Built-in লুকানো ================= */
+async function loadHidden() {
+  var rows = await api('/rest/v1/hidden_items?select=*&order=created_at.desc');
+  hiddenItems = rows || [];
+  renderHidden();
+}
+function renderHidden() {
+  $('hiddenCount').textContent = bnNum(hiddenItems.length);
+  if (!hiddenItems.length) {
+    $('hiddenBox').innerHTML = '<div class="empty">এখনো কিছু লুকানো হয়নি।</div>';
+    return;
+  }
+  $('hiddenBox').innerHTML = hiddenItems.map(function (h) {
+    return '<div class="item"><h3><code class="key">' + esc(h.item_key) + '</code></h3>' +
+      (h.label ? '<div class="bn">' + esc(h.label) + '</div>' : '') +
+      (h.created_at ? '<div class="meta">লুকানো হয়েছে: ' + esc(fmtDate(h.created_at)) + '</div>' : '') +
+      '<div class="actions"><button type="button" class="btn-ghost btn-small wide" ' +
+      'data-act="unhide" data-id="' + esc(h.id) + '">👁️ Unhide করো — আবার দেখাবে</button></div></div>';
+  }).join('');
+}
+async function addHide() {
+  var key = $('hideKey').value.trim().toLowerCase();
+  var label = $('hideLabel').value.trim();
+  if (!key) { toast('আগে item key লেখো, যেমন: dua-123', true); $('hideKey').focus(); return; }
+  if (!/^[a-z0-9][a-z0-9_-]*$/.test(key)) {
+    toast('Key ঠিক format-এ নেই। শুধু ছোট হাতের English অক্ষর, নম্বর আর - ব্যবহার করো। যেমন: dua-123 অথবা hadith-bukhari-45', true);
+    return;
+  }
+  var btn = $('addHideBtn');
+  btn.disabled = true; btn.textContent = 'লুকানো হচ্ছে…';
+  try {
+    await api('/rest/v1/hidden_items', {
+      method: 'POST',
+      body: { item_key: key, label: label || null }
+    });
+    $('hideKey').value = '';
+    $('hideLabel').value = '';
+    await loadHidden();
+    toast('🙈 লুকানো হলো: ' + key + ' — অ্যাপে আর দেখাবে না।');
+  } catch (err) {
+    toast(err.message, true);
+  } finally {
+    btn.disabled = false; btn.textContent = '🙈 এই item লুকিয়ে ফেলো';
+  }
+}
+async function unhideItem(id) {
+  var h = null;
+  hiddenItems.forEach(function (x) { if (x.id === id) h = x; });
+  if (!confirm('“' + (h ? h.item_key : '') + '” Unhide করবে? Item-টা আবার সবার অ্যাপে দেখাবে।')) return;
+  try {
+    await api('/rest/v1/hidden_items?id=eq.' + encodeURIComponent(id), { method: 'DELETE' });
+    await loadHidden();
+    toast('👁️ Unhide হলো — item আবার অ্যাপে দেখাবে।');
+  } catch (err) { toast(err.message, true); }
+}
+
+/* ================= সব load ================= */
+async function loadAll() {
+  await loadItems();
+  /* Backup / hidden ব্যর্থ হলেও মূল list চলবে; error আলাদা করে জানাও */
+  try { await loadBackup(); } catch (e) { toast(e.message, true); }
+  try { await loadHidden(); } catch (e) { toast(e.message, true); }
+}
+
+/* ================= Events ================= */
+function bindEvents() {
+  $('loginForm').addEventListener('submit', doLogin);
+  $('togglePass').addEventListener('click', function () {
+    var p = $('loginPassword');
+    var show = p.type === 'password';
+    p.type = show ? 'text' : 'password';
+    $('togglePass').textContent = show ? 'লুকাও' : 'দেখো';
+  });
+  $('logoutBtn').addEventListener('click', doLogout);
+
+  document.querySelectorAll('nav.tabs button').forEach(function (b) {
+    b.addEventListener('click', function () { switchTab(b.getAttribute('data-tab')); });
+  });
+
+  $('fSection').addEventListener('change', onSectionChange);
+  $('publishBtn').addEventListener('click', doPublish);
+  $('cancelEditBtn').addEventListener('click', function () {
+    clearForm();
+    toast('Edit বাতিল করা হলো।');
+  });
+
+  $('listSection').addEventListener('change', function () {
+    populateListCategories();
+    renderList();
+  });
+  $('listCategory').addEventListener('change', renderList);
+  $('refreshListBtn').addEventListener('click', function () {
+    loadItems().then(function () { toast('🔄 List নতুন করে load হলো।'); })
+               .catch(function (e) { toast(e.message, true); });
+  });
+  $('refreshBackupBtn').addEventListener('click', function () {
+    loadBackup().then(function () { toast('🔄 Backup folder নতুন করে load হলো।'); })
+                .catch(function (e) { toast(e.message, true); });
+  });
+  $('refreshHiddenBtn').addEventListener('click', function () {
+    loadHidden().then(function () { toast('🔄 লুকানো list নতুন করে load হলো।'); })
+                .catch(function (e) { toast(e.message, true); });
+  });
+
+  $('listBox').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-act]');
+    if (!b || b.disabled) return;
+    var id = b.getAttribute('data-id');
+    var act = b.getAttribute('data-act');
+    if (act === 'up') moveItem(id, -1);
+    else if (act === 'down') moveItem(id, 1);
+    else if (act === 'edit') startEdit(id);
+    else if (act === 'remove') removeItem(id);
+  });
+  $('backupBox').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-act]');
+    if (!b || b.disabled) return;
+    var id = b.getAttribute('data-id');
+    if (b.getAttribute('data-act') === 'restore') restoreItem(id);
+    else if (b.getAttribute('data-act') === 'purge') purgeItem(id);
+  });
+  $('hiddenBox').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-act="unhide"]');
+    if (!b || b.disabled) return;
+    unhideItem(b.getAttribute('data-id'));
+  });
+  $('addHideBtn').addEventListener('click', addHide);
+  $('hideKey').addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter') { ev.preventDefault(); addHide(); }
+  });
+}
+
+/* ================= শুরু ================= */
+(async function init() {
+  buildSelects();
+  bindEvents();
+  if (session && session.access_token) {
+    if (session.expires_at && session.expires_at < Date.now() + 60000) {
+      var ok = await refreshSession();
+      if (!ok) { clearSession(); showLogin(); return; }
+    }
+    showApp();
+    try { await loadAll(); }
+    catch (err) { toast(err.message, true); }
+  } else {
+    showLogin();
+  }
+})();
+</script>
+</body>
+</html>
