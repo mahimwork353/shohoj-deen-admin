@@ -100,6 +100,14 @@
   }
   .passwrap input{padding-right:86px}
   [hidden]{display:none !important}
+  .statgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+  .stat{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.11);border-radius:15px;padding:16px;text-align:center}
+  .stat .big{font-size:32px;font-weight:700;color:#f5c04e;line-height:1.2}
+  .stat .lbl{color:#bfe3c8;font-size:14px;margin-top:4px;line-height:1.5}
+  .pinrow{display:flex;align-items:center;gap:10px;margin-top:16px;background:rgba(245,192,78,.1);border:1px solid rgba(245,192,78,.4);border-radius:12px;padding:12px 14px}
+  .pinrow input{width:24px;height:24px;accent-color:#f5c04e}
+  .pinrow span{font-size:15.5px}
+  .item .actions.one{grid-template-columns:1fr}
 </style>
 </head>
 <body>
@@ -142,7 +150,8 @@
       <button type="button" data-tab="write" class="on">✍️ লেখা যোগ করো</button>
       <button type="button" data-tab="list">📋 প্রকাশিত লেখা</button>
       <button type="button" data-tab="backup">🗑️ Backup folder</button>
-      <button type="button" data-tab="hide">🙈 Built-in লুকানো</button>
+      <button type="button" data-tab="hide">🚫 Built-in Remove</button>
+      <button type="button" data-tab="dashboard">📊 Dashboard</button>
     </nav>
 
     <!-- ---- লেখা যোগ / edit ---- -->
@@ -157,6 +166,13 @@
         <div id="duaCatWrap">
           <label for="fDuaCategory">২) দোয়ার বিভাগ (অ্যাপের একই বিভাগ, একই order)</label>
           <select id="fDuaCategory"></select>
+        </div>
+        <div class="card" style="margin:12px 0 0;padding:13px">
+          <label for="newCatName" style="margin-top:0">➕ নতুন বিভাগ / folder বানাও</label>
+          <input id="newCatName" type="text" placeholder="নতুন বিভাগের নাম লেখো">
+          <button type="button" class="btn-green" id="createCatBtn">➕ বিভাগ তৈরি করো</button>
+          <div id="customCatBox"></div>
+          <p class="note">নতুন বিভাগে লেখা Publish করা যাবে। অ্যাপে আলাদা folder হিসেবে দেখাতে অ্যাপের পরের version লাগবে; ততদিন লেখা “আমার যোগ করা”-তে দেখাবে।</p>
         </div>
         <div id="otherCatWrap" hidden>
           <label for="fOtherCategory">২) বিভাগ (ঐচ্ছিক — যেমন কিতাবের নাম)</label>
@@ -175,6 +191,7 @@
         <label for="fReference">৬) রেফারেন্স</label>
         <input id="fReference" type="text" placeholder="কিতাবের নাম ও নম্বর">
 
+        <label class="pinrow"><input type="checkbox" id="fPin"><span>📌 বিভাগের একদম <b>top</b>-এ রাখো</span></label>
         <button type="button" class="btn-main" id="publishBtn">⬆ Publish করো — অ্যাপে upload হবে</button>
         <button type="button" class="btn-ghost" id="cancelEditBtn" hidden style="width:100%;margin-top:10px">✖ Edit বাতিল করো</button>
       </div>
@@ -212,42 +229,70 @@
         <button type="button" class="btn-ghost" id="refreshBackupBtn" style="width:100%">🔄 নতুন করে load করো</button>
         <p class="sub" style="margin-top:12px">Backup-এ আছে: <span class="count" id="backupCount">০</span>টি</p>
         <div id="backupBox"></div>
+        <h2 style="margin-top:22px">🚫 Remove করা built-in লেখা</h2>
+        <p class="sub">সহি দোয়া / হাদিস থেকে Remove করা item এখানে থাকে। ♻️ Restore করলে আবার অ্যাপে দেখাবে।</p>
+        <p class="sub">Remove করা আছে: <span class="count" id="backupHiddenCount">০</span>টি</p>
+        <div id="backupHiddenBox"></div>
       </div>
     </section>
 
-    <!-- ---- Built-in লুকানো ---- -->
+    <!-- ---- Built-in Remove ---- -->
     <section id="panel-hide" hidden>
       <div class="card">
-        <h2>🙈 অ্যাপের ভিতরের (built-in) লেখা লুকানো</h2>
-        <p class="note">
-          অ্যাপের ভিতরে আগে থেকে থাকা কোনো দোয়া/হাদিস সবার অ্যাপ থেকে লুকাতে চাইলে
-          ওই item-এর <b>key</b> এখানে লিখে যোগ করো। অ্যাপ এই list পড়ে ওই item দেখাবে না।
-          পরে Unhide করলেই আবার দেখাবে — আসল লেখা মোছে না, শুধু লুকানো থাকে।
-        </p>
-        <p class="note">
-          Key লেখার নিয়ম (ছোট হাতের English অক্ষর ও নম্বর, মাঝে <code>-</code>):
-        </p>
-        <p class="note">
-          • দোয়া: <code>dua-123</code> — <code>dua-</code>-এর পর ওই দোয়ার নম্বর<br>
-          • হাদিস: <code>hadith-bukhari-45</code> — <code>hadith-</code>-এর পর কিতাবের নাম ও হাদিস নম্বর<br>
-          &nbsp;&nbsp;কিতাবের নাম: <code>bukhari</code>, <code>muslim</code>, <code>abudawud</code>,
-          <code>tirmidhi</code>, <code>nasai</code>, <code>ibnmajah</code><br>
-          &nbsp;&nbsp;যেমন: <code>hadith-muslim-12</code>, <code>hadith-abudawud-7</code><br>
-          • তাসবিহ: <code>tasbih-1</code> — <code>tasbih-</code>-এর পর নম্বর
-        </p>
-        <p class="note">⚠️ Key ভুল লিখলে কিছুই লুকাবে না। নম্বরটা অ্যাপে ওই item-এর নম্বরের সঙ্গে মিলিয়ে নাও।</p>
+        <h2>🚫 Built-in লেখা সরাসরি Remove করো</h2>
+        <p class="sub">কুরআন বাদে অ্যাপের ভিতরে থাকা সহি দোয়া ও হাদিস এখান থেকে সরাসরি Remove করা যাবে।
+          Remove চাপলেই item সবার অ্যাপ থেকে সরে <b>Backup folder</b>-এ যাবে, সেখান থেকে restore করা যাবে।
+          সকাল-সন্ধ্যা তাসবিহর দোয়াগুলো সহি দোয়ার “সকাল - সন্ধ্যা” বিভাগেই আছে।</p>
+        <div class="row2">
+          <button type="button" class="btn-ghost" id="rmModeDua">🤲 সহি দোয়া (৪২১)</button>
+          <button type="button" class="btn-ghost" id="rmModeHadith">📜 হাদিস (৬ কিতাব)</button>
+        </div>
+        <div id="rmDuaWrap">
+          <label for="rmDuaCat">বিভাগ</label>
+          <select id="rmDuaCat"></select>
+          <label for="rmDuaSearch">দোয়া খোঁজো (নাম / নম্বর)</label>
+          <input id="rmDuaSearch" type="text" placeholder="যেমন: ঘুম অথবা 123">
+          <p class="sub" style="margin-top:12px">দেখাচ্ছে: <span class="count" id="rmDuaCount">০</span>টি</p>
+          <div id="rmDuaBox"><div class="empty">Load হচ্ছে…</div></div>
+        </div>
+        <div id="rmHadithWrap" hidden>
+          <label for="rmBook">কিতাব</label>
+          <select id="rmBook"></select>
+          <label for="rmChapter">খন্ড (পুরো খন্ড Remove করা যাবে)</label>
+          <select id="rmChapter"></select>
+          <button type="button" class="btn-danger" id="rmChapterBtn" style="width:100%;margin-top:12px">🚫 এই পুরো খন্ড Remove করো</button>
+          <label for="rmHadithSearch">হাদিস খোঁজো (নম্বর / বাংলা লেখা)</label>
+          <input id="rmHadithSearch" type="text" placeholder="যেমন: 45 অথবা নামাজ">
+          <p class="sub" style="margin-top:12px">দেখাচ্ছে: <span class="count" id="rmHadithCount">০</span>টি (একবারে সর্বোচ্চ ১০০টি — খুঁজে ছোট করো)</p>
+          <div id="rmHadithBox"><div class="empty">কিতাব বাছাই করলেই list আসবে।</div></div>
+        </div>
+      </div>
+    </section>
 
-        <label for="hideKey">Item key</label>
-        <input id="hideKey" type="text" placeholder="যেমন: dua-123" autocomplete="off" autocapitalize="none" spellcheck="false">
-        <label for="hideLabel">নিজের বোঝার জন্য নাম (ঐচ্ছিক)</label>
-        <input id="hideLabel" type="text" placeholder="কোনটা লুকাচ্ছো, নিজের জন্য লিখে রাখো">
-        <button type="button" class="btn-green" id="addHideBtn">🙈 এই item লুকিয়ে ফেলো</button>
+    <!-- ---- Dashboard ---- -->
+    <section id="panel-dashboard" hidden>
+      <div class="card">
+        <h2>📊 Dashboard</h2>
+        <p class="sub" id="dashNote">User ও download-এর হিসাব এখানে দেখা যাবে।</p>
+        <div class="statgrid">
+          <div class="stat"><div class="big" id="statOnline">—</div><div class="lbl">🟢 এখন online<br>(শেষ ৫ মিনিট)</div></div>
+          <div class="stat"><div class="big" id="statUsers">—</div><div class="lbl">👥 মোট user<br>(অ্যাপ চালিয়েছে)</div></div>
+          <div class="stat"><div class="big" id="statDownloads">—</div><div class="lbl">⬇️ APK download<br>(এই link থেকে)</div></div>
+          <div class="stat"><div class="big" id="statPublished">—</div><div class="lbl">✍️ প্রকাশিত লেখা<br>(তোমার যোগ করা)</div></div>
+        </div>
+        <button type="button" class="btn-ghost" id="refreshDashBtn" style="width:100%">🔄 নতুন করে হিসাব load করো</button>
       </div>
       <div class="card">
-        <h2>লুকানো item-এর list</h2>
-        <button type="button" class="btn-ghost" id="refreshHiddenBtn" style="width:100%">🔄 নতুন করে load করো</button>
-        <p class="sub" style="margin-top:12px">লুকানো আছে: <span class="count" id="hiddenCount">০</span>টি</p>
-        <div id="hiddenBox"></div>
+        <h2>⬇️ APK download link</h2>
+        <p class="sub">APK file-এর আসল link (যেখানে APK রাখা আছে) এখানে বসিয়ে Save করো।
+          তারপর নিচের গোনা link-টা সবাইকে দাও — কেউ ওই link-এ click করলেই download গুনে
+          আসল APK-তে পাঠিয়ে দেবে, হিসাব Dashboard-এ দেখাবে।</p>
+        <label for="apkUrl">APK-এর আসল link</label>
+        <input id="apkUrl" type="url" placeholder="https://…/app-release.apk">
+        <button type="button" class="btn-green" id="saveApkBtn">💾 Save করো</button>
+        <label for="dlLink">সবাইকে দেওয়ার download link (গোনা হবে)</label>
+        <input id="dlLink" type="text" readonly>
+        <button type="button" class="btn-ghost" id="copyDlBtn" style="width:100%;margin-top:10px">📋 Link copy করো</button>
       </div>
     </section>
   </main>
@@ -299,6 +344,11 @@ var items = [];                // প্রকাশিত (deleted = false)
 var backupItems = [];          // Backup folder (deleted = true)
 var hiddenItems = [];
 var editingId = null;
+var customCats = [];           // নিজে বানানো বিভাগ (categories table)
+var duasIndex = null;          // built-in দোয়ার list (duas-index.json)
+var hadithBooks = null;        // কিতাব + খন্ড (hadith-books.json)
+var hadithIndexCache = {};     // slug -> হাদিস list
+var rmMode = 'dua';
 var busy = false;
 var toastTimer = null;
 
@@ -503,13 +553,16 @@ function showApp() {
 function switchTab(name) {
   var btns = document.querySelectorAll('nav.tabs button');
   btns.forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === name); });
-  ['write', 'list', 'backup', 'hide'].forEach(function (t) {
+  ['write', 'list', 'backup', 'hide', 'dashboard'].forEach(function (t) {
     $('panel-' + t).hidden = t !== name;
   });
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (name === 'list') loadItems().catch(function (e) { toast(e.message, true); });
   if (name === 'backup') loadBackup().catch(function (e) { toast(e.message, true); });
-  if (name === 'hide') loadHidden().catch(function (e) { toast(e.message, true); });
+  if (name === 'hide') {
+    loadHidden().then(loadRemoveData).catch(function (e) { toast(e.message, true); });
+  }
+  if (name === 'dashboard') loadDashboard().catch(function (e) { toast(e.message, true); });
 }
 
 /* ================= Form ================= */
@@ -517,7 +570,12 @@ function buildSelects() {
   $('fSection').innerHTML = SECTIONS.map(function (s) {
     return '<option value="' + s.v + '">' + esc(s.label) + '</option>';
   }).join('');
-  $('fDuaCategory').innerHTML = DUA_CATEGORIES.map(function (c) {
+  var allCats = DUA_CATEGORIES.concat(customCats.map(function (c) { return c.name; })
+    .filter(function (n) { return DUA_CATEGORIES.indexOf(n) < 0; }));
+  $('fDuaCategory').innerHTML = allCats.map(function (c) {
+    return '<option value="' + esc(c) + '">' + esc(c) + '</option>';
+  }).join('');
+  $('rmDuaCat').innerHTML = '<option value="">সব বিভাগ</option>' + DUA_CATEGORIES.map(function (c) {
     return '<option value="' + esc(c) + '">' + esc(c) + '</option>';
   }).join('');
   $('listSection').innerHTML = '<option value="">সব section</option>' + SECTIONS.map(function (s) {
@@ -542,6 +600,7 @@ function clearForm() {
   $('fArabic').value = '';
   $('fBangla').value = '';
   $('fReference').value = '';
+  $('fPin').checked = false;
   editingId = null;
   $('formTitle').textContent = '✍️ নতুন লেখা Publish করো';
   $('publishBtn').textContent = '⬆ Publish করো — অ্যাপে upload হবে';
@@ -556,6 +615,75 @@ async function nextSortOrder(section, category) {
   var rows = await api(q);
   if (rows && rows.length) return (Number(rows[0].sort_order) || 0) + 10;
   return 10;
+}
+
+/* Pin: বিভাগের সবার উপরে — সবচেয়ে ছোট (negative) sort_order */
+async function topSortOrder(section, category, excludeId) {
+  var q = '/rest/v1/content_items?select=id,sort_order&deleted=eq.false' +
+          '&section=eq.' + encodeURIComponent(section) +
+          (category ? '&category=eq.' + encodeURIComponent(category) : '&category=is.null') +
+          '&order=sort_order.asc&limit=5';
+  var rows = await api(q);
+  var min = 0;
+  (rows || []).forEach(function (r) {
+    if (r.id !== excludeId) min = Math.min(min, Number(r.sort_order) || 0);
+  });
+  return min - 10;
+}
+
+/* ================= নতুন বিভাগ / folder ================= */
+async function loadCategories() {
+  try {
+    var rows = await api('/rest/v1/categories?select=*&order=sort_order.asc,created_at.asc');
+    customCats = rows || [];
+  } catch (e) {
+    customCats = [];   // table না থাকলে setup.sql আবার Run করতে হবে
+  }
+  renderCustomCats();
+  var keep = $('fDuaCategory').value;
+  buildSelects();
+  if (keep) $('fDuaCategory').value = keep;
+}
+function renderCustomCats() {
+  var box = $('customCatBox');
+  if (!customCats.length) { box.innerHTML = ''; return; }
+  box.innerHTML = '<p class="sub" style="margin-top:12px">আমার বানানো বিভাগ:</p>' +
+    customCats.map(function (c) {
+      return '<div class="item" style="padding:10px 13px"><h3 style="font-size:15.5px">📁 ' +
+        esc(c.name) + '</h3><div class="actions one">' +
+        '<button type="button" class="btn-danger btn-small" data-cat-del="' + esc(c.id) +
+        '">🗑️ বিভাগ মুছো</button></div></div>';
+    }).join('');
+}
+async function createCategory() {
+  var name = $('newCatName').value.trim();
+  if (!name) { toast('আগে বিভাগের নাম লেখো।', true); $('newCatName').focus(); return; }
+  if (DUA_CATEGORIES.indexOf(name) >= 0 ||
+      customCats.some(function (c) { return c.name === name; })) {
+    toast('এই নামের বিভাগ আগেই আছে।', true); return;
+  }
+  var btn = $('createCatBtn');
+  btn.disabled = true; btn.textContent = 'তৈরি হচ্ছে…';
+  try {
+    await api('/rest/v1/categories', { method: 'POST', body: { name: name, section: 'dua' } });
+    $('newCatName').value = '';
+    await loadCategories();
+    $('fSection').value = 'dua'; onSectionChange();
+    $('fDuaCategory').value = name;
+    toast('📁 নতুন বিভাগ তৈরি হলো: ' + name + ' — এখন এতে লেখা Publish করতে পারো।');
+  } catch (err) { toast(err.message, true); }
+  finally { btn.disabled = false; btn.textContent = '➕ বিভাগ তৈরি করো'; }
+}
+async function deleteCategory(id) {
+  var c = null;
+  customCats.forEach(function (x) { if (x.id === id) c = x; });
+  if (!confirm('“' + (c ? c.name : '') + '” বিভাগ মুছে ফেলবে?\n' +
+               'ওই বিভাগে Publish করা লেখা মুছবে না, শুধু বিভাগের নামটা যাবে।')) return;
+  try {
+    await api('/rest/v1/categories?id=eq.' + encodeURIComponent(id), { method: 'DELETE' });
+    await loadCategories();
+    toast('🗑️ বিভাগ মোছা হলো।');
+  } catch (err) { toast(err.message, true); }
 }
 
 async function doPublish() {
@@ -580,13 +708,18 @@ async function doPublish() {
   busy = true; btn.disabled = true;
   btn.textContent = editingId ? 'Save হচ্ছে…' : 'Publish হচ্ছে…';
   try {
+    if ($('fPin').checked) {
+      payload.sort_order = await topSortOrder(payload.section, payload.category, editingId);
+    }
     if (editingId) {
       payload.updated_at = new Date().toISOString();
       await api('/rest/v1/content_items?id=eq.' + encodeURIComponent(editingId),
                 { method: 'PATCH', body: payload });
       toast('✅ পরিবর্তন Save হয়েছে — অ্যাপে update হয়ে যাবে।');
     } else {
-      payload.sort_order = await nextSortOrder(payload.section, payload.category);
+      if (!$('fPin').checked) {
+        payload.sort_order = await nextSortOrder(payload.section, payload.category);
+      }
       await api('/rest/v1/content_items', { method: 'POST', body: payload });
       toast('✅ Publish হলো — ' + sectionLabel(payload.section) + '-এ upload হয়ে গেছে।');
     }
@@ -614,8 +747,9 @@ function startEdit(id) {
   editingId = id;
   $('fSection').value = it.section;
   onSectionChange();
+  $('fPin').checked = (Number(it.sort_order) || 0) < 0;
   if (it.section === 'dua') {
-    if (DUA_CATEGORIES.indexOf(it.category) >= 0) $('fDuaCategory').value = it.category;
+    if (it.category) $('fDuaCategory').value = it.category;
   } else {
     $('fOtherCategory').value = it.category || '';
   }
@@ -643,7 +777,9 @@ function populateListCategories() {
   var keep = sel.value;
   var section = $('listSection').value;
   var cats = [];
-  if (section === 'dua' || section === '') cats = DUA_CATEGORIES.slice();
+  if (section === 'dua' || section === '') {
+    cats = DUA_CATEGORIES.concat(customCats.map(function (c) { return c.name; }));
+  }
   items.forEach(function (it) {
     if (it.category && (section === '' || it.section === section) && cats.indexOf(it.category) < 0) {
       cats.push(it.category);
@@ -677,7 +813,8 @@ function itemCard(it, actionsHtml) {
   return '<div class="item">' +
     '<h3>' + esc(it.title) + '</h3>' +
     '<div class="chips"><span class="chip">' + esc(sectionLabel(it.section)) + '</span>' +
-    (it.category ? '<span class="chip gold">' + esc(it.category) + '</span>' : '') + '</div>' +
+    (it.category ? '<span class="chip gold">' + esc(it.category) + '</span>' : '') +
+    ((Number(it.sort_order) || 0) < 0 ? '<span class="chip gold">📌 Top-এ</span>' : '') + '</div>' +
     (it.arabic ? '<div class="ar">' + esc(it.arabic) + '</div>' : '') +
     (it.bangla ? '<div class="bn">' + esc(it.bangla) + '</div>' : '') +
     (it.reference ? '<div class="ref">📌 রেফারেন্স: ' + esc(it.reference) + '</div>' : '') +
@@ -795,64 +932,300 @@ async function purgeItem(id) {
   } catch (err) { toast(err.message, true); }
 }
 
-/* ================= Built-in লুকানো ================= */
+/* ================= Built-in সরাসরি Remove =================
+   Remove = hidden_items-এ যোগ; Backup folder থেকে restore (row delete)।
+   কুরআন এখানে নেই, remove করা যাবে না। */
 async function loadHidden() {
   var rows = await api('/rest/v1/hidden_items?select=*&order=created_at.desc');
   hiddenItems = rows || [];
-  renderHidden();
+  renderBackupHidden();
 }
-function renderHidden() {
-  $('hiddenCount').textContent = bnNum(hiddenItems.length);
-  if (!hiddenItems.length) {
-    $('hiddenBox').innerHTML = '<div class="empty">এখনো কিছু লুকানো হয়নি।</div>';
+function hiddenKeySet() {
+  var set = {};
+  hiddenItems.forEach(function (h) { set[h.item_key] = true; });
+  return set;
+}
+async function fetchJsonFile(name) {
+  var res = await fetch(name, { cache: 'no-cache' });
+  if (!res.ok) throw new Error(name + ' load হয়নি (' + res.status + ')।');
+  return res.json();
+}
+async function loadRemoveData() {
+  if (!duasIndex) {
+    duasIndex = await fetchJsonFile('duas-index.json');
+  }
+  renderRmDuas();
+  if (!hadithBooks) {
+    hadithBooks = await fetchJsonFile('hadith-books.json');
+    $('rmBook').innerHTML = hadithBooks.map(function (b) {
+      return '<option value="' + esc(b.slug) + '">' + esc(b.title) +
+             ' (' + bnNum(b.total) + ')</option>';
+    }).join('');
+    onRmBookChange();
+  }
+}
+function setRmMode(mode) {
+  rmMode = mode;
+  $('rmDuaWrap').hidden = mode !== 'dua';
+  $('rmHadithWrap').hidden = mode !== 'hadith';
+  $('rmModeDua').classList.toggle('on', mode === 'dua');
+  $('rmModeHadith').classList.toggle('on', mode === 'hadith');
+  if (mode === 'hadith') loadRmHadith().catch(function (e) { toast(e.message, true); });
+}
+function renderRmDuas() {
+  if (!duasIndex) return;
+  var cat = $('rmDuaCat').value;
+  var q = $('rmDuaSearch').value.trim().toLowerCase();
+  var hidden = hiddenKeySet();
+  var list = duasIndex.filter(function (d) {
+    if (hidden['dua-' + d.id]) return false;
+    if (cat && d.cat.indexOf(cat) < 0) return false;
+    if (q && d.name.toLowerCase().indexOf(q) < 0 && String(d.id) !== q) return false;
+    return true;
+  });
+  $('rmDuaCount').textContent = bnNum(list.length);
+  if (!list.length) {
+    $('rmDuaBox').innerHTML = '<div class="empty">কিছু পাওয়া যায়নি। Remove করা দোয়া Backup folder-এ আছে।</div>';
     return;
   }
-  $('hiddenBox').innerHTML = hiddenItems.map(function (h) {
-    return '<div class="item"><h3><code class="key">' + esc(h.item_key) + '</code></h3>' +
-      (h.label ? '<div class="bn">' + esc(h.label) + '</div>' : '') +
-      (h.created_at ? '<div class="meta">লুকানো হয়েছে: ' + esc(fmtDate(h.created_at)) + '</div>' : '') +
-      '<div class="actions"><button type="button" class="btn-ghost btn-small wide" ' +
-      'data-act="unhide" data-id="' + esc(h.id) + '">👁️ Unhide করো — আবার দেখাবে</button></div></div>';
+  $('rmDuaBox').innerHTML = list.slice(0, 100).map(function (d) {
+    return '<div class="item"><h3>' + esc(d.name) + '</h3>' +
+      '<div class="chips"><span class="chip">দোয়া নম্বর ' + bnNum(d.id) + '</span>' +
+      d.cat.map(function (c) { return '<span class="chip gold">' + esc(c) + '</span>'; }).join('') +
+      '</div><div class="actions one">' +
+      '<button type="button" class="btn-danger btn-small" data-rm-dua="' + d.id +
+      '" data-rm-name="' + esc(d.name) + '">🚫 Remove করো (Backup-এ যাবে)</button></div></div>';
+  }).join('') + (list.length > 100
+    ? '<p class="note">আরও ' + bnNum(list.length - 100) + 'টি আছে — বিভাগ বাছাই বা search করে ছোট করো।</p>' : '');
+}
+function currentBook() {
+  var slug = $('rmBook').value;
+  var found = null;
+  (hadithBooks || []).forEach(function (b) { if (b.slug === slug) found = b; });
+  return found;
+}
+function onRmBookChange() {
+  var b = currentBook();
+  if (!b) return;
+  $('rmChapter').innerHTML = '<option value="">সব খন্ড</option>' + b.chapters.map(function (c) {
+    var name = c.chapter ? c.chapter : 'খন্ড ' + c.refBook;
+    return '<option value="' + c.refBook + '">' + esc(name) +
+           ' (' + bnNum(c.count) + ' হাদিস)</option>';
   }).join('');
 }
-async function addHide() {
-  var key = $('hideKey').value.trim().toLowerCase();
-  var label = $('hideLabel').value.trim();
-  if (!key) { toast('আগে item key লেখো, যেমন: dua-123', true); $('hideKey').focus(); return; }
-  if (!/^[a-z0-9][a-z0-9_-]*$/.test(key)) {
-    toast('Key ঠিক format-এ নেই। শুধু ছোট হাতের English অক্ষর, নম্বর আর - ব্যবহার করো। যেমন: dua-123 অথবা hadith-bukhari-45', true);
+async function loadRmHadith() {
+  var b = currentBook();
+  if (!b) return;
+  if (!hadithIndexCache[b.slug]) {
+    $('rmHadithBox').innerHTML = '<div class="empty">হাদিসের list load হচ্ছে…</div>';
+    hadithIndexCache[b.slug] = await fetchJsonFile('hadith-' + b.slug + '-index.json');
+  }
+  renderRmHadith();
+}
+function renderRmHadith() {
+  var b = currentBook();
+  if (!b || !hadithIndexCache[b.slug]) return;
+  var chap = $('rmChapter').value;
+  var q = $('rmHadithSearch').value.trim().toLowerCase();
+  var hidden = hiddenKeySet();
+  var list = hadithIndexCache[b.slug].filter(function (h) {
+    if (hidden['hadith-' + b.slug + '-' + h.n]) return false;
+    if (chap !== '' && String(h.b) !== chap) return false;
+    if (q && String(h.n) !== q && (h.t || '').toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  });
+  $('rmHadithCount').textContent = bnNum(list.length);
+  if (!list.length) {
+    $('rmHadithBox').innerHTML = '<div class="empty">কিছু পাওয়া যায়নি।</div>';
     return;
   }
-  var btn = $('addHideBtn');
-  btn.disabled = true; btn.textContent = 'লুকানো হচ্ছে…';
+  $('rmHadithBox').innerHTML = list.slice(0, 100).map(function (h) {
+    return '<div class="item"><h3>' + esc(b.title) + ' — হাদিস ' + bnNum(h.n) + '</h3>' +
+      (h.t ? '<div class="bn">' + esc(h.t) + '…</div>' : '') +
+      '<div class="actions one">' +
+      '<button type="button" class="btn-danger btn-small" data-rm-hadith="' + h.n +
+      '">🚫 Remove করো (Backup-এ যাবে)</button></div></div>';
+  }).join('') + (list.length > 100
+    ? '<p class="note">আরও ' + bnNum(list.length - 100) + 'টি আছে — খন্ড বাছাই বা search করে ছোট করো।</p>' : '');
+}
+async function removeBuiltin(key, label) {
+  if (!confirm('“' + label + '” Remove করবে?\n' +
+               'সবার অ্যাপ থেকে সরে Backup folder-এ থাকবে, সেখান থেকে restore করা যাবে।')) return;
   try {
     await api('/rest/v1/hidden_items', {
-      method: 'POST',
-      body: { item_key: key, label: label || null }
+      method: 'POST', body: { item_key: key, label: label }
     });
-    $('hideKey').value = '';
-    $('hideLabel').value = '';
     await loadHidden();
-    toast('🙈 লুকানো হলো: ' + key + ' — অ্যাপে আর দেখাবে না।');
-  } catch (err) {
-    toast(err.message, true);
-  } finally {
-    btn.disabled = false; btn.textContent = '🙈 এই item লুকিয়ে ফেলো';
-  }
+    renderRmDuas();
+    renderRmHadith();
+    toast('🚫 Remove হলো — Backup folder-এ আছে, অ্যাপে আর দেখাবে না।');
+  } catch (err) { toast(err.message, true); }
 }
-async function unhideItem(id) {
+async function removeChapter() {
+  var b = currentBook();
+  var chap = $('rmChapter').value;
+  if (!b || chap === '') { toast('আগে একটা খন্ড বাছাই করো।', true); return; }
+  var c = null;
+  b.chapters.forEach(function (x) { if (String(x.refBook) === chap) c = x; });
+  if (!c) return;
+  var hidden = hiddenKeySet();
+  var keys = c.ns.filter(function (n) { return !hidden['hadith-' + b.slug + '-' + n]; });
+  if (!keys.length) { toast('এই খন্ডের সব হাদিস আগেই Remove করা আছে।', true); return; }
+  var name = c.chapter ? c.chapter : 'খন্ড ' + c.refBook;
+  if (!confirm(b.title + '-এর “' + name + '” খন্ডের ' + bnNum(keys.length) +
+               'টি হাদিস Remove করবে?\nসব Backup folder-এ থাকবে, restore করা যাবে।')) return;
+  var btn = $('rmChapterBtn');
+  btn.disabled = true; btn.textContent = 'Remove হচ্ছে…';
+  try {
+    for (var i = 0; i < keys.length; i += 200) {
+      var chunk = keys.slice(i, i + 200).map(function (n) {
+        return { item_key: 'hadith-' + b.slug + '-' + n,
+                 label: b.title + ' — হাদিস ' + n + ' (' + name + ')' };
+      });
+      await api('/rest/v1/hidden_items', { method: 'POST', body: chunk });
+    }
+    await loadHidden();
+    renderRmHadith();
+    toast('🚫 পুরো খন্ড Remove হলো (' + bnNum(keys.length) + ' হাদিস) — Backup folder-এ আছে।');
+  } catch (err) { toast(err.message, true); }
+  finally { btn.disabled = false; btn.textContent = '🚫 এই পুরো খন্ড Remove করো'; }
+}
+/* Backup folder-এ Remove করা built-in + restore */
+function renderBackupHidden() {
+  var countEl = $('backupHiddenCount');
+  if (!countEl) return;
+  countEl.textContent = bnNum(hiddenItems.length);
+  if (!hiddenItems.length) {
+    $('backupHiddenBox').innerHTML = '<div class="empty">কোনো built-in লেখা Remove করা হয়নি।</div>';
+    return;
+  }
+  $('backupHiddenBox').innerHTML = hiddenItems.slice(0, 200).map(function (h) {
+    return '<div class="item"><h3>' + esc(h.label || h.item_key) + '</h3>' +
+      '<div class="meta"><code class="key">' + esc(h.item_key) + '</code>' +
+      (h.created_at ? ' · Remove: ' + esc(fmtDate(h.created_at)) : '') + '</div>' +
+      '<div class="actions one"><button type="button" class="btn-ghost btn-small" ' +
+      'data-act="restore-builtin" data-id="' + esc(h.id) + '">♻️ Restore করো — আবার অ্যাপে দেখাবে</button></div></div>';
+  }).join('') + (hiddenItems.length > 200
+    ? '<p class="note">আরও ' + bnNum(hiddenItems.length - 200) + 'টি Remove করা আছে।</p>' : '');
+}
+async function restoreBuiltin(id) {
   var h = null;
   hiddenItems.forEach(function (x) { if (x.id === id) h = x; });
-  if (!confirm('“' + (h ? h.item_key : '') + '” Unhide করবে? Item-টা আবার সবার অ্যাপে দেখাবে।')) return;
+  if (!confirm('“' + (h ? (h.label || h.item_key) : '') + '” Restore করবে? আবার সবার অ্যাপে দেখাবে।')) return;
   try {
     await api('/rest/v1/hidden_items?id=eq.' + encodeURIComponent(id), { method: 'DELETE' });
     await loadHidden();
-    toast('👁️ Unhide হলো — item আবার অ্যাপে দেখাবে।');
+    renderRmDuas();
+    renderRmHadith();
+    toast('♻️ Restore হলো — আবার অ্যাপে দেখাবে।');
   } catch (err) { toast(err.message, true); }
+}
+
+/* ================= Dashboard + APK download count ================= */
+async function countRows(path) {
+  var res = await fetch(SUPABASE_URL + path, {
+    headers: {
+      'apikey': SUPABASE_KEY,
+      'Authorization': 'Bearer ' + ((session && session.access_token) || SUPABASE_KEY),
+      'Prefer': 'count=exact',
+      'Range': '0-0'
+    }
+  });
+  if (!res.ok) {
+    var data = parseBody(await res.text());
+    throw new Error(banglaError(res.status, data));
+  }
+  var cr = res.headers.get('content-range') || '';
+  var total = cr.split('/')[1];
+  return total && total !== '*' ? Number(total) : 0;
+}
+function dlPageLink() {
+  return location.origin + location.pathname + '?dl=1';
+}
+async function loadDashboard() {
+  $('dlLink').value = dlPageLink();
+  var since = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+  var jobs = [
+    ['statOnline', '/rest/v1/app_users?select=device_id&last_seen=gte.' + encodeURIComponent(since)],
+    ['statUsers', '/rest/v1/app_users?select=device_id'],
+    ['statDownloads', '/rest/v1/downloads?select=id'],
+    ['statPublished', '/rest/v1/content_items?select=id&deleted=eq.false']
+  ];
+  var missing = false;
+  for (var i = 0; i < jobs.length; i++) {
+    try {
+      $(jobs[i][0]).textContent = bnNum(await countRows(jobs[i][1]));
+    } catch (e) {
+      $(jobs[i][0]).textContent = '—';
+      if (/table|setup\.sql/i.test(e.message)) missing = true;
+    }
+  }
+  $('dashNote').textContent = missing
+    ? '⚠️ হিসাবের table এখনো তৈরি হয়নি — Supabase SQL Editor-এ নতুন setup.sql আবার Run করো। ' +
+      'Online user-এর data অ্যাপের পরের version থেকে আসবে।'
+    : 'Online = শেষ ৫ মিনিটে অ্যাপ চালিয়েছে। Online user-এর data অ্যাপের পরের version থেকে আসবে; ' +
+      'download গোনা হবে নিচের link থেকে।';
+  try {
+    var rows = await api('/rest/v1/app_settings?select=value&key=eq.apk_url');
+    if (rows && rows.length) $('apkUrl').value = rows[0].value || '';
+  } catch (e) { /* table না থাকলে note-এ বলা আছে */ }
+}
+async function saveApkUrl() {
+  var url = $('apkUrl').value.trim();
+  if (!/^https?:\/\/.+/i.test(url)) { toast('আগে APK-এর সঠিক link বসাও।', true); return; }
+  var btn = $('saveApkBtn');
+  btn.disabled = true; btn.textContent = 'Save হচ্ছে…';
+  try {
+    /* upsert: key থাকলে update, না থাকলে insert */
+    var res = await fetch(SUPABASE_URL + '/rest/v1/app_settings?on_conflict=key', {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': 'Bearer ' + ((session && session.access_token) || SUPABASE_KEY),
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=merge-duplicates,return=representation'
+      },
+      body: JSON.stringify({ key: 'apk_url', value: url })
+    });
+    if (!res.ok) throw new Error(banglaError(res.status, parseBody(await res.text())));
+    $('dlLink').value = dlPageLink();
+    toast('✅ Save হলো। এখন নিচের download link-টা সবাইকে দাও।');
+  } catch (err) { toast(err.message, true); }
+  finally { btn.disabled = false; btn.textContent = '💾 Save করো'; }
+}
+/* ?dl=1 — download গুনে আসল APK-তে পাঠায় (login লাগে না) */
+async function handleDownloadRedirect() {
+  document.body.innerHTML = '<div style="max-width:520px;margin:60px auto;padding:20px;' +
+    'font-family:sans-serif;text-align:center;color:#eef7ee">' +
+    '<h2>⬇️ সহজ দ্বীন শিক্ষা</h2><p id="dlMsg">Download শুরু হচ্ছে…</p></div>';
+  try {
+    var headers = { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY };
+    var res = await fetch(SUPABASE_URL + '/rest/v1/app_settings?select=value&key=eq.apk_url',
+                          { headers: headers });
+    var rows = res.ok ? await res.json() : [];
+    var url = rows && rows.length ? rows[0].value : '';
+    if (!url) {
+      document.getElementById('dlMsg').textContent =
+        'Download link এখনো তৈরি হয়নি। একটু পরে আবার চেষ্টা করো।';
+      return;
+    }
+    try {
+      await fetch(SUPABASE_URL + '/rest/v1/downloads', {
+        method: 'POST',
+        headers: Object.assign({ 'Content-Type': 'application/json' }, headers),
+        body: JSON.stringify({ user_agent: navigator.userAgent.slice(0, 300) })
+      });
+    } catch (e) { /* গোনা ব্যর্থ হলেও download আটকাবে না */ }
+    location.replace(url);
+  } catch (e) {
+    document.getElementById('dlMsg').textContent =
+      'Download শুরু করা যাচ্ছে না। Internet connection ঠিক করে আবার চেষ্টা করো।';
+  }
 }
 
 /* ================= সব load ================= */
 async function loadAll() {
+  await loadCategories();
   await loadItems();
   /* Backup / hidden ব্যর্থ হলেও মূল list চলবে; error আলাদা করে জানাও */
   try { await loadBackup(); } catch (e) { toast(e.message, true); }
@@ -891,12 +1264,61 @@ function bindEvents() {
                .catch(function (e) { toast(e.message, true); });
   });
   $('refreshBackupBtn').addEventListener('click', function () {
-    loadBackup().then(function () { toast('🔄 Backup folder নতুন করে load হলো।'); })
+    Promise.all([loadBackup(), loadHidden()])
+      .then(function () { toast('🔄 Backup folder নতুন করে load হলো।'); })
                 .catch(function (e) { toast(e.message, true); });
   });
-  $('refreshHiddenBtn').addEventListener('click', function () {
-    loadHidden().then(function () { toast('🔄 লুকানো list নতুন করে load হলো।'); })
-                .catch(function (e) { toast(e.message, true); });
+  $('createCatBtn').addEventListener('click', createCategory);
+  $('newCatName').addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter') { ev.preventDefault(); createCategory(); }
+  });
+  $('customCatBox').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-cat-del]');
+    if (b) deleteCategory(b.getAttribute('data-cat-del'));
+  });
+  $('rmModeDua').addEventListener('click', function () { setRmMode('dua'); });
+  $('rmModeHadith').addEventListener('click', function () { setRmMode('hadith'); });
+  $('rmDuaCat').addEventListener('change', renderRmDuas);
+  $('rmDuaSearch').addEventListener('input', renderRmDuas);
+  $('rmBook').addEventListener('change', function () {
+    onRmBookChange();
+    loadRmHadith().catch(function (e) { toast(e.message, true); });
+  });
+  $('rmChapter').addEventListener('change', renderRmHadith);
+  $('rmHadithSearch').addEventListener('input', renderRmHadith);
+  $('rmChapterBtn').addEventListener('click', removeChapter);
+  $('rmDuaBox').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-rm-dua]');
+    if (b) removeBuiltin('dua-' + b.getAttribute('data-rm-dua'),
+                         'সহি দোয়া: ' + b.getAttribute('data-rm-name'));
+  });
+  $('rmHadithBox').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-rm-hadith]');
+    if (!b) return;
+    var book = currentBook();
+    removeBuiltin('hadith-' + book.slug + '-' + b.getAttribute('data-rm-hadith'),
+                  book.title + ' — হাদিস ' + b.getAttribute('data-rm-hadith'));
+  });
+  $('backupHiddenBox').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-act="restore-builtin"]');
+    if (b) restoreBuiltin(b.getAttribute('data-id'));
+  });
+  $('refreshDashBtn').addEventListener('click', function () {
+    loadDashboard().then(function () { toast('🔄 Dashboard হিসাব load হলো।'); })
+                   .catch(function (e) { toast(e.message, true); });
+  });
+  $('saveApkBtn').addEventListener('click', saveApkUrl);
+  $('copyDlBtn').addEventListener('click', function () {
+    $('dlLink').value = dlPageLink();
+    $('dlLink').select();
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText($('dlLink').value)
+        .then(function () { toast('📋 Download link copy হলো।'); })
+        .catch(function () { toast('Link-টা হাতে copy করে নাও।', true); });
+    } else {
+      document.execCommand('copy');
+      toast('📋 Download link copy হলো।');
+    }
   });
 
   $('listBox').addEventListener('click', function (ev) {
@@ -916,19 +1338,12 @@ function bindEvents() {
     if (b.getAttribute('data-act') === 'restore') restoreItem(id);
     else if (b.getAttribute('data-act') === 'purge') purgeItem(id);
   });
-  $('hiddenBox').addEventListener('click', function (ev) {
-    var b = ev.target.closest('button[data-act="unhide"]');
-    if (!b || b.disabled) return;
-    unhideItem(b.getAttribute('data-id'));
-  });
-  $('addHideBtn').addEventListener('click', addHide);
-  $('hideKey').addEventListener('keydown', function (ev) {
-    if (ev.key === 'Enter') { ev.preventDefault(); addHide(); }
-  });
+  setRmMode('dua');
 }
 
 /* ================= শুরু ================= */
 (async function init() {
+  if (/[?&]dl=1(&|$)/.test(location.search)) { handleDownloadRedirect(); return; }
   buildSelects();
   bindEvents();
   if (session && session.access_token) {
