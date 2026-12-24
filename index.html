@@ -152,6 +152,7 @@
       <button type="button" data-tab="backup">🗑️ Backup folder</button>
       <button type="button" data-tab="hide">🚫 Built-in Remove</button>
       <button type="button" data-tab="dashboard">📊 Dashboard</button>
+      <button type="button" data-tab="messages">✉️ Message box</button>
     </nav>
 
     <!-- ---- লেখা যোগ / edit ---- -->
@@ -302,6 +303,19 @@
         <button type="button" class="btn-ghost" id="copyDlBtn" style="width:100%;margin-top:10px">📋 Link copy করো</button>
       </div>
     </section>
+    <!-- ---- Message box ("আমাদের লিখো") ---- -->
+    <section id="panel-messages" hidden>
+      <div class="card">
+        <h2>✉️ Message box</h2>
+        <p class="sub">অ্যাপের “আমাদের লিখো” থেকে user-দের পাঠানো কথা এখানে আসবে।
+          উত্তর লিখে পাঠালে উত্তরটা শুধু ওই user-এর ফোনেই, তার message-এর নিচে দেখাবে।
+          উত্তর না দেওয়াগুলো সবার উপরে থাকবে।</p>
+        <button type="button" class="btn-ghost" id="refreshMsgBtn" style="width:100%">🔄 নতুন message আছে কিনা দেখো</button>
+        <p class="sub" style="margin-top:12px">মোট message: <span class="count" id="msgCount">০</span>টি ·
+          উত্তর বাকি: <span class="count" id="msgPendingCount">০</span>টি</p>
+        <div id="msgBox"><div class="empty">Load হচ্ছে…</div></div>
+      </div>
+    </section>
   </main>
 </div>
 
@@ -357,6 +371,7 @@ var duasIndex = null;          // built-in দোয়ার list (duas-index.j
 var hadithBooks = null;        // কিতাব + খন্ড (hadith-books.json)
 var hadithIndexCache = {};     // slug -> হাদিস list
 var rmMode = 'dua';
+var userMessages = [];         // Message box-এর message (messages table)
 var busy = false;
 var toastTimer = null;
 
@@ -567,7 +582,7 @@ function showApp() {
 function switchTab(name) {
   var btns = document.querySelectorAll('nav.tabs button');
   btns.forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === name); });
-  ['write', 'list', 'backup', 'hide', 'dashboard'].forEach(function (t) {
+  ['write', 'list', 'backup', 'hide', 'dashboard', 'messages'].forEach(function (t) {
     $('panel-' + t).hidden = t !== name;
   });
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -577,6 +592,7 @@ function switchTab(name) {
     loadHidden().then(loadRemoveData).catch(function (e) { toast(e.message, true); });
   }
   if (name === 'dashboard') loadDashboard().catch(function (e) { toast(e.message, true); });
+  if (name === 'messages') loadMessages().catch(function (e) { toast(e.message, true); });
 }
 
 /* ================= Form ================= */
@@ -1192,6 +1208,89 @@ async function restoreBuiltin(id) {
   } catch (err) { toast(err.message, true); }
 }
 
+/* ================= Message box ("আমাদের লিখো") ================= */
+async function loadMessages() {
+  try {
+    var rows = await api('/rest/v1/messages?select=id,device_id,message,reply,created_at,replied_at' +
+                         '&order=created_at.desc&limit=500');
+    userMessages = rows || [];
+  } catch (err) {
+    $('msgBox').innerHTML = '<div class="empty">⚠️ ' + esc(err.message) + '</div>';
+    throw err;
+  }
+  renderMessages();
+}
+function renderMessages() {
+  /* উত্তর বাকিগুলো আগে, তারপর নতুন থেকে পুরনো */
+  var list = userMessages.slice().sort(function (a, b) {
+    var pa = a.reply ? 1 : 0, pb = b.reply ? 1 : 0;
+    if (pa !== pb) return pa - pb;
+    return String(b.created_at || '').localeCompare(String(a.created_at || ''));
+  });
+  $('msgCount').textContent = bnNum(list.length);
+  $('msgPendingCount').textContent =
+    bnNum(list.filter(function (m) { return !m.reply; }).length);
+  if (!list.length) {
+    $('msgBox').innerHTML =
+      '<div class="empty">এখনো কোনো message আসেনি। অ্যাপ থেকে কেউ “আমাদের লিখো”-তে লিখলেই এখানে দেখাবে।</div>';
+    return;
+  }
+  $('msgBox').innerHTML = list.map(function (m) {
+    var replied = !!(m.reply && String(m.reply).trim());
+    return '<div class="item">' +
+      '<div class="chips"><span class="chip' + (replied ? '' : ' gold') + '">' +
+        (replied ? '✓ উত্তর দেওয়া হয়েছে' : '⏳ উত্তর বাকি') + '</span></div>' +
+      '<div class="bn">' + esc(m.message) + '</div>' +
+      '<div class="meta">🕐 ' + esc(fmtDate(m.created_at)) +
+        ' · ফোনের নম্বর: <code class="key">' +
+        esc(String(m.device_id || '').slice(0, 8)) + '…</code></div>' +
+      (replied
+        ? '<div class="meta">✉️ তোমার উত্তর (' + esc(fmtDate(m.replied_at)) + '):</div>' +
+          '<div class="bn">' + esc(m.reply) + '</div>'
+        : '') +
+      '<label for="reply-' + esc(m.id) + '">' +
+        (replied ? 'উত্তর বদলাতে চাইলে এখানে লেখো' : 'উত্তর লেখো') + '</label>' +
+      '<textarea id="reply-' + esc(m.id) + '" placeholder="উত্তর এখানে লেখো">' +
+        esc(m.reply || '') + '</textarea>' +
+      '<div class="actions">' +
+      '<button type="button" class="btn-green btn-small" style="margin-top:0" ' +
+        'data-msg-act="reply" data-id="' + esc(m.id) + '">✉️ ' +
+        (replied ? 'বদলে পাঠাও' : 'উত্তর পাঠাও') + '</button>' +
+      '<button type="button" class="btn-danger btn-small" ' +
+        'data-msg-act="delete" data-id="' + esc(m.id) + '">🗑 মুছে ফেলো</button>' +
+      '</div></div>';
+  }).join('');
+}
+async function replyMessage(id, btn) {
+  var box = $('reply-' + id);
+  var text = box ? box.value.trim() : '';
+  if (!text) { toast('আগে উত্তর লিখো।', true); if (box) box.focus(); return; }
+  btn.disabled = true; btn.textContent = 'পাঠানো হচ্ছে…';
+  try {
+    await api('/rest/v1/messages?id=eq.' + encodeURIComponent(id), {
+      method: 'PATCH',
+      body: { reply: text, replied_at: new Date().toISOString() }
+    });
+    await loadMessages();
+    toast('✅ উত্তর পাঠানো হলো — ওই user-এর অ্যাপে তার message-এর নিচে দেখাবে।');
+  } catch (err) {
+    toast(err.message, true);
+    btn.disabled = false; btn.textContent = '✉️ উত্তর পাঠাও';
+  }
+}
+async function deleteMessage(id, btn) {
+  if (!confirm('এই message-টা মুছে ফেলবে?\nমুছলে user-এর অ্যাপ থেকেও সরে যাবে, আর ফেরত আনা যাবে না।')) return;
+  btn.disabled = true; btn.textContent = 'মোছা হচ্ছে…';
+  try {
+    await api('/rest/v1/messages?id=eq.' + encodeURIComponent(id), { method: 'DELETE' });
+    await loadMessages();
+    toast('🗑 Message মুছে ফেলা হলো।');
+  } catch (err) {
+    toast(err.message, true);
+    btn.disabled = false; btn.textContent = '🗑 মুছে ফেলো';
+  }
+}
+
 /* ================= Dashboard + APK download count ================= */
 async function countRows(path) {
   var res = await fetch(SUPABASE_URL + path, {
@@ -1381,6 +1480,16 @@ function bindEvents() {
   $('backupHiddenBox').addEventListener('click', function (ev) {
     var b = ev.target.closest('button[data-act="restore-builtin"]');
     if (b) restoreBuiltin(b.getAttribute('data-id'));
+  });
+  $('refreshMsgBtn').addEventListener('click', function () {
+    loadMessages().then(function () { toast('🔄 Message box নতুন করে load হলো।'); })
+                  .catch(function (e) { toast(e.message, true); });
+  });
+  $('msgBox').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-msg-act]');
+    if (!b || b.disabled) return;
+    if (b.getAttribute('data-msg-act') === 'reply') replyMessage(b.getAttribute('data-id'), b);
+    else if (b.getAttribute('data-msg-act') === 'delete') deleteMessage(b.getAttribute('data-id'), b);
   });
   $('refreshDashBtn').addEventListener('click', function () {
     loadDashboard().then(function () { toast('🔄 Dashboard হিসাব load হলো।'); })
