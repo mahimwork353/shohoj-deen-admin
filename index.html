@@ -162,6 +162,13 @@
 
         <label for="fSection">১) কোন section-এ যাবে?</label>
         <select id="fSection"></select>
+        <div class="card" style="margin:12px 0 0;padding:13px">
+          <label for="newSectionName" style="margin-top:0">➕ নতুন section বানাও</label>
+          <input id="newSectionName" type="text" placeholder="নতুন section-এর নাম লেখো">
+          <button type="button" class="btn-green" id="createSectionBtn">➕ Section তৈরি করো</button>
+          <div id="customSectionBox"></div>
+          <p class="note">নতুন section-এ লেখা Publish করা যাবে। অ্যাপে নতুন section আলাদা জায়গায় দেখাতে অ্যাপের পরের version লাগবে।</p>
+        </div>
 
         <div id="duaCatWrap">
           <label for="fDuaCategory">২) দোয়ার বিভাগ (অ্যাপের একই বিভাগ, একই order)</label>
@@ -344,7 +351,8 @@ var items = [];                // প্রকাশিত (deleted = false)
 var backupItems = [];          // Backup folder (deleted = true)
 var hiddenItems = [];
 var editingId = null;
-var customCats = [];           // নিজে বানানো বিভাগ (categories table)
+var customCats = [];           // নিজে বানানো বিভাগ (categories table, section='dua')
+var customSections = [];       // নিজে বানানো section (categories table, section='__section__')
 var duasIndex = null;          // built-in দোয়ার list (duas-index.json)
 var hadithBooks = null;        // কিতাব + খন্ড (hadith-books.json)
 var hadithIndexCache = {};     // slug -> হাদিস list
@@ -359,8 +367,14 @@ function esc(s) {
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
+function allSections() {
+  return SECTIONS.concat(customSections.map(function (c) {
+    return { v: c.name, label: c.name };
+  }));
+}
 function sectionLabel(v) {
-  for (var i = 0; i < SECTIONS.length; i++) if (SECTIONS[i].v === v) return SECTIONS[i].label;
+  var all = allSections();
+  for (var i = 0; i < all.length; i++) if (all[i].v === v) return all[i].label;
   return v || '';
 }
 function bnNum(n) { return Number(n).toLocaleString('bn-BD'); }
@@ -567,9 +581,15 @@ function switchTab(name) {
 
 /* ================= Form ================= */
 function buildSelects() {
-  $('fSection').innerHTML = SECTIONS.map(function (s) {
-    return '<option value="' + s.v + '">' + esc(s.label) + '</option>';
+  var keepSection = $('fSection').value;
+  var keepListSection = $('listSection').value;
+  var hadListOptions = $('listSection').options.length > 0;
+  $('fSection').innerHTML = allSections().map(function (s) {
+    return '<option value="' + esc(s.v) + '">' + esc(s.label) + '</option>';
   }).join('');
+  if (keepSection && allSections().some(function (s) { return s.v === keepSection; })) {
+    $('fSection').value = keepSection;
+  }
   var allCats = DUA_CATEGORIES.concat(customCats.map(function (c) { return c.name; })
     .filter(function (n) { return DUA_CATEGORIES.indexOf(n) < 0; }));
   $('fDuaCategory').innerHTML = allCats.map(function (c) {
@@ -578,10 +598,12 @@ function buildSelects() {
   $('rmDuaCat').innerHTML = '<option value="">সব বিভাগ</option>' + DUA_CATEGORIES.map(function (c) {
     return '<option value="' + esc(c) + '">' + esc(c) + '</option>';
   }).join('');
-  $('listSection').innerHTML = '<option value="">সব section</option>' + SECTIONS.map(function (s) {
-    return '<option value="' + s.v + '">' + esc(s.label) + '</option>';
+  $('listSection').innerHTML = '<option value="">সব section</option>' + allSections().map(function (s) {
+    return '<option value="' + esc(s.v) + '">' + esc(s.label) + '</option>';
   }).join('');
-  $('listSection').value = 'dua';
+  $('listSection').value = ((hadListOptions && keepListSection === '') ||
+    allSections().some(function (s) { return s.v === keepListSection; }))
+    ? keepListSection : 'dua';
   onSectionChange();
   populateListCategories();
 }
@@ -635,11 +657,13 @@ async function topSortOrder(section, category, excludeId) {
 async function loadCategories() {
   try {
     var rows = await api('/rest/v1/categories?select=*&order=sort_order.asc,created_at.asc');
-    customCats = rows || [];
+    customSections = (rows || []).filter(function (c) { return c.section === '__section__'; });
+    customCats = (rows || []).filter(function (c) { return c.section !== '__section__'; });
   } catch (e) {
-    customCats = [];   // table না থাকলে setup.sql আবার Run করতে হবে
+    customCats = []; customSections = [];   // table না থাকলে setup.sql আবার Run করতে হবে
   }
   renderCustomCats();
+  renderCustomSections();
   var keep = $('fDuaCategory').value;
   buildSelects();
   if (keep) $('fDuaCategory').value = keep;
@@ -655,11 +679,53 @@ function renderCustomCats() {
         '">🗑️ বিভাগ মুছো</button></div></div>';
     }).join('');
 }
+function renderCustomSections() {
+  var box = $('customSectionBox');
+  if (!customSections.length) { box.innerHTML = ''; return; }
+  box.innerHTML = '<p class="sub" style="margin-top:12px">আমার বানানো section:</p>' +
+    customSections.map(function (c) {
+      return '<div class="item" style="padding:10px 13px"><h3 style="font-size:15.5px">🗂️ ' +
+        esc(c.name) + '</h3><div class="actions one">' +
+        '<button type="button" class="btn-danger btn-small" data-sec-del="' + esc(c.id) +
+        '">🗑️ Section মুছো</button></div></div>';
+    }).join('');
+}
+async function createSection() {
+  var name = $('newSectionName').value.trim();
+  if (!name) { toast('আগে section-এর নাম লেখো।', true); $('newSectionName').focus(); return; }
+  if (SECTIONS.some(function (x) { return x.v === name || x.label === name; }) ||
+      customSections.some(function (c) { return c.name === name; }) ||
+      customCats.some(function (c) { return c.name === name; })) {
+    toast('এই নামের section/বিভাগ আগেই আছে।', true); return;
+  }
+  var btn = $('createSectionBtn');
+  btn.disabled = true; btn.textContent = 'তৈরি হচ্ছে…';
+  try {
+    await api('/rest/v1/categories', { method: 'POST', body: { name: name, section: '__section__' } });
+    $('newSectionName').value = '';
+    await loadCategories();
+    $('fSection').value = name; onSectionChange();
+    toast('🗂️ নতুন section তৈরি হলো: ' + name + ' — এখন এতে লেখা Publish করতে পারো।');
+  } catch (err) { toast(err.message, true); }
+  finally { btn.disabled = false; btn.textContent = '➕ Section তৈরি করো'; }
+}
+async function deleteSection(id) {
+  var c = null;
+  customSections.forEach(function (x) { if (x.id === id) c = x; });
+  if (!confirm('“' + (c ? c.name : '') + '” section মুছে ফেলবে?\n' +
+               'ওই section-এ Publish করা লেখা মুছবে না, শুধু section-এর নামটা যাবে।')) return;
+  try {
+    await api('/rest/v1/categories?id=eq.' + encodeURIComponent(id), { method: 'DELETE' });
+    await loadCategories();
+    toast('🗑️ Section মোছা হলো।');
+  } catch (err) { toast(err.message, true); }
+}
 async function createCategory() {
   var name = $('newCatName').value.trim();
   if (!name) { toast('আগে বিভাগের নাম লেখো।', true); $('newCatName').focus(); return; }
   if (DUA_CATEGORIES.indexOf(name) >= 0 ||
-      customCats.some(function (c) { return c.name === name; })) {
+      customCats.some(function (c) { return c.name === name; }) ||
+      customSections.some(function (c) { return c.name === name; })) {
     toast('এই নামের বিভাগ আগেই আছে।', true); return;
   }
   var btn = $('createCatBtn');
@@ -745,6 +811,11 @@ function startEdit(id) {
   items.forEach(function (x) { if (x.id === id) it = x; });
   if (!it) { toast('লেখাটা পাওয়া যাচ্ছে না। List নতুন করে load করো।', true); return; }
   editingId = id;
+  if (!allSections().some(function (x) { return x.v === it.section; })) {
+    var opt = document.createElement('option');
+    opt.value = it.section; opt.textContent = it.section;
+    $('fSection').appendChild(opt);
+  }
   $('fSection').value = it.section;
   onSectionChange();
   $('fPin').checked = (Number(it.sort_order) || 0) < 0;
@@ -1267,6 +1338,14 @@ function bindEvents() {
     Promise.all([loadBackup(), loadHidden()])
       .then(function () { toast('🔄 Backup folder নতুন করে load হলো।'); })
                 .catch(function (e) { toast(e.message, true); });
+  });
+  $('createSectionBtn').addEventListener('click', createSection);
+  $('newSectionName').addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter') { ev.preventDefault(); createSection(); }
+  });
+  $('customSectionBox').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-sec-del]');
+    if (b) deleteSection(b.getAttribute('data-sec-del'));
   });
   $('createCatBtn').addEventListener('click', createCategory);
   $('newCatName').addEventListener('keydown', function (ev) {
