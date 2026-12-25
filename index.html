@@ -136,6 +136,23 @@
   .pinrow input{width:24px;height:24px;accent-color:#f5c04e}
   .pinrow span{font-size:15.5px}
   .item .actions.one{grid-template-columns:1fr}
+  .tabgroup{color:#f5c04e;font-size:16px;font-weight:700;margin:20px 0 2px}
+  .tabrow{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.11);
+    border-radius:15px;padding:13px;margin:10px 0}
+  .tabrow.hiddenrow{opacity:.55;border-color:#b91c1c}
+  .tabrow .where{color:#8fb89c;font-size:12.5px;margin:2px 0 8px;line-height:1.6}
+  .tabrow .fields{display:grid;grid-template-columns:74px 1fr;gap:9px}
+  .tabrow .fields input{margin:0;text-align:center}
+  .tabrow .fields input.nm{text-align:left}
+  .tabrow .rowbtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+  .tabrow .rowbtns button{min-height:46px;padding:8px 6px;font-size:14px}
+  .emojipick{display:none;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .emojipick.open{display:flex}
+  .emojipick button{font-size:21px;min-height:44px;min-width:44px;padding:5px;
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);color:#fff}
+  .emojigroup{width:100%;color:#f5c04e;font-size:13.5px;font-weight:700;margin:8px 0 1px}
+  .warnbox{background:rgba(245,192,78,.12);border:1px solid #f5c04e;color:#fde68a;
+    border-radius:12px;padding:11px 13px;font-size:14px;line-height:1.7;margin-top:10px}
 </style>
 </head>
 <body>
@@ -181,6 +198,7 @@
       <button type="button" data-tab="hide">🚫 Built-in Remove</button>
       <button type="button" data-tab="dashboard">📊 Dashboard</button>
       <button type="button" data-tab="messages">✉️ Message box</button>
+      <button type="button" data-tab="tabnames">🏷️ Tab-er nam</button>
     </nav>
 
     <!-- ---- লেখা যোগ / edit ---- -->
@@ -355,6 +373,27 @@
         <p class="sub" style="margin-top:12px">মোট message: <span class="count" id="msgCount">০</span>টি ·
           উত্তর বাকি: <span class="count" id="msgPendingCount">০</span>টি</p>
         <div id="msgBox"><div class="empty">Load হচ্ছে…</div></div>
+      </div>
+    </section>
+
+    <!-- ---- Tab / dropdown-এর নাম, icon, লুকানো ---- -->
+    <section id="panel-tabnames" hidden>
+      <div class="card">
+        <h2>🏷️ Tab-er nam</h2>
+        <p class="sub">অ্যাপের সব tab আর শোনার dropdown-এর নাম এখান থেকে বদলানো যাবে।
+          Icon বেছে নাও বা নিজে emoji লেখো, নাম লেখো, তারপর <b>Save</b> করো —
+          অ্যাপ খুললেই নতুন icon+নাম দেখাবে। <b>Remove (লুকাও)</b> করলে ওই
+          tab/dropdown item অ্যাপে দেখাবে না; <b>ফিরিয়ে আনো / Reset</b> দিলে আবার আসবে।</p>
+        <p class="note">⚠️ এখানে নাম দিলে <b>সব ভাষায় ওই নামই</b> দেখাবে (অনুবাদ হবে না)।
+          নাম আগেরটাই রাখলে বা খালি রাখলে আগের নামই থাকবে, ভাষা অনুযায়ী অনুবাদসহ।
+          শুধু icon বদলালেও নামের অনুবাদ ঠিক থাকবে।</p>
+        <button type="button" class="btn-green saveTabLabelsBtn">💾 সব Save করো</button>
+        <div id="tabNameBox"><div class="empty">Load হচ্ছে…</div></div>
+        <button type="button" class="btn-green saveTabLabelsBtn">💾 সব Save করো</button>
+        <button type="button" class="btn-danger" id="resetAllTabsBtn"
+          style="width:100%;margin-top:10px">↩️ সব আগের মতো করো (সব Reset)</button>
+        <p class="note">Save করার পর অ্যাপ একবার বন্ধ করে খুললে (internet থাকলে)
+          নতুন নাম/icon/লুকানো দেখাবে। Internet না থাকলে আগের save করা অবস্থাই দেখাবে।</p>
       </div>
     </section>
   </main>
@@ -629,7 +668,7 @@ function showApp() {
 function switchTab(name) {
   var btns = document.querySelectorAll('nav.tabs button');
   btns.forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === name); });
-  ['write', 'list', 'backup', 'hide', 'dashboard', 'messages'].forEach(function (t) {
+  ['write', 'list', 'backup', 'hide', 'dashboard', 'messages', 'tabnames'].forEach(function (t) {
     $('panel-' + t).hidden = t !== name;
   });
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -640,6 +679,7 @@ function switchTab(name) {
   }
   if (name === 'dashboard') loadDashboard().catch(function (e) { toast(e.message, true); });
   if (name === 'messages') loadMessages().catch(function (e) { toast(e.message, true); });
+  if (name === 'tabnames') loadTabLabels().catch(function (e) { toast(e.message, true); });
 }
 
 /* ================= Form ================= */
@@ -1491,6 +1531,186 @@ async function handleDownloadRedirect() {
   }
 }
 
+
+/* ================= Tab-er nam (rename / icon / লুকানো) =================
+   Save হয় app_settings-এ key='tab_labels', value JSON
+   {key:{name,icon,hidden}}। শুধু বদলানো entry save হয়; নাম/icon
+   আগেরটাই থাকলে খালি পাঠানো হয় যাতে অ্যাপে ভাষার অনুবাদ থাকে। */
+var TAB_DEFS = [
+  { group: 'নিচের ৫টা tab', items: [
+    { k: 'nav_home',   icon: '🏠', name: 'হোম',        where: 'অ্যাপের নিচের tab — প্রথম পেজ' },
+    { k: 'nav_quran',  icon: '📖', name: 'কুরআন',      where: 'অ্যাপের নিচের tab — কুরআন পেজ' },
+    { k: 'nav_hadith', icon: '📜', name: 'হাদিস',      where: 'অ্যাপের নিচের tab — হাদিস পেজ' },
+    { k: 'nav_dua',    icon: '🤲', name: 'সহি দোয়া',   where: 'অ্যাপের নিচের tab — সহি দোয়া পেজ' },
+    { k: 'nav_tasbih', icon: '📿', name: 'তাসবিহ',     where: 'অ্যাপের নিচের tab — সকাল-সন্ধ্যা তাসবিহ পেজ' }
+  ]},
+  { group: 'কুরআনের ভিতরের tab', items: [
+    { k: 'q_fav',      icon: '❤️', name: 'প্রিয়',       where: 'কুরআন পেজের উপরের tab' },
+    { k: 'q_playlist', icon: '🎵', name: 'প্লেলিস্ট',    where: 'কুরআন পেজের উপরের tab' },
+    { k: 'q_sura',     icon: '📖', name: 'সূরা',        where: 'কুরআন পেজের উপরের tab' },
+    { k: 'q_download', icon: '⬇', name: 'ডাউনলোড',     where: 'কুরআন পেজের উপরের tab' },
+    { k: 'q_last',     icon: '📖', name: 'শেষ পড়া',    where: 'সূরা tab-এর নিচের দ্বিতীয় সারি' },
+    { k: 'q_para',     icon: '🧩', name: 'পারা ও বিষয়', where: 'সূরা tab-এর নিচের দ্বিতীয় সারি' },
+    { k: 'q_mosad',    icon: '🎙️', name: 'মোসাদ',      where: 'সূরা tab-এর নিচের দ্বিতীয় সারি' },
+    { k: 'q_more',     icon: '➕', name: 'আরো',        where: 'সূরা tab-এর নিচের দ্বিতীয় সারি' }
+  ]},
+  { group: 'হাদিসের ভিতরের tab', items: [
+    { k: 'h_fav',      icon: '❤️', name: 'প্রিয়',    where: 'হাদিস পেজের উপরের tab' },
+    { k: 'h_playlist', icon: '🎵', name: 'প্লেলিস্ট', where: 'হাদিস পেজের উপরের tab' },
+    { k: 'h_book',     icon: '📚', name: 'বই',       where: 'হাদিস পেজের উপরের tab' },
+    { k: 'h_download', icon: '⬇', name: 'ডাউনলোড',  where: 'হাদিস পেজের উপরের tab' }
+  ]},
+  { group: 'সহি দোয়ার ভিতরের tab', items: [
+    { k: 'd_fav',      icon: '❤️', name: 'প্রিয়',       where: 'সহি দোয়া পেজের উপরের tab' },
+    { k: 'd_playlist', icon: '🎵', name: 'প্লেলিস্ট',    where: 'সহি দোয়া পেজের উপরের tab' },
+    { k: 'd_cat',      icon: '🗂️', name: 'দোয়ার বিভাগ', where: 'সহি দোয়া পেজের উপরের tab' },
+    { k: 'd_download', icon: '⬇', name: 'ডাউনলোড',     where: 'সহি দোয়া পেজের উপরের tab' }
+  ]},
+  { group: 'শোনার setting dropdown (কুরআন / হাদিস / দোয়া পড়ার পেজে নিচে)', items: [
+    { k: 'sheet_title',        icon: '',   name: 'শোনার setting',     where: 'Dropdown-এর বোতাম — এটা লুকালে পুরো dropdown যাবে' },
+    { k: 'sheet_repeat',       icon: '',   name: 'কতবার repeat হবে',  where: 'Dropdown-এর ভিতরে repeat সংখ্যা' },
+    { k: 'sheet_reciter',      icon: '',   name: 'কারী বেছে নাও',     where: 'Dropdown-এর ভিতরে, শুধু কুরআনে' },
+    { k: 'sheet_voice',        icon: '',   name: 'কণ্ঠ',              where: 'Dropdown-এর ভিতরে, হাদিস ও দোয়ায়' },
+    { k: 'sheet_bangla_audio', icon: '',   name: 'বাংলা অনুবাদ audio', where: 'Dropdown-এর ভিতরে on/off' },
+    { k: 'sheet_pron',         icon: '',   name: 'বাংলা উচ্চারণ',      where: 'Dropdown-এর ভিতরে on/off, হাদিস ও দোয়ায়' },
+    { k: 'sheet_autoplay',     icon: '▶▶', name: 'Autoplay',          where: 'Dropdown-এর ভিতরে, শুধু হাদিসে' },
+    { k: 'sheet_size',         icon: '',   name: 'লেখার আকার',        where: 'Dropdown-এর ভিতরে +/− বোতাম, হাদিস ও দোয়ায়' }
+  ]}
+];
+var EMOJI_GROUPS = [
+  { g: '🕌 Islamic', e: ['🕌','🕋','🌙','☪️','📿','🤲','🕊️','🌟','💫','☀️','🌅','🌇','🌃','🛐'] },
+  { g: '📖 Boi / Quran', e: ['📖','📚','📜','📕','📗','📘','📙','📔','📒','📓','📄','📃','🗞️','🔖','🏷️','✍️','🖊️','🖋️','✏️','📝'] },
+  { g: '🔊 Audio / Shona', e: ['🔊','🔈','🔉','🎧','🎙️','🎤','🎵','🎶','🎼','▶️','⏸️','⏹️','⏩','⏪','🔁','🔂','📻','🎚️'] },
+  { g: '❤️ Priyo / Heart', e: ['❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💖','💗','💓','💞','💕','❣️','💟','♥️'] },
+  { g: '⬇ Download / Folder', e: ['⬇️','⬆️','📥','📤','💾','📁','📂','🗂️','🗃️','🗄️','📦','🔗','🌐','📱','💻'] },
+  { g: '🕐 Somoy / Calendar', e: ['🕐','🕑','🕒','🕓','🕔','🕕','🕖','🕗','🕘','🕙','🕚','🕛','⏰','⏱️','⏳','⌛','📅','🗓️'] },
+  { g: '🌿 Prokriti', e: ['🌿','🍃','🌱','🌳','🌴','🌸','🌺','🌻','🌹','🌷','💐','🍀','🌾','🌊','💧','🔥','🌈','❄️','🌍','🌎'] },
+  { g: '🧑 Manush', e: ['👤','👥','🧑','👨','👩','👴','👵','👶','🧕','👳','🙂','😊','🥰','😌','🙏','👍','👏','🤝','🧒','👦'] },
+  { g: '✅ Chinho / Arrow', e: ['✅','✔️','☑️','➕','➖','✖️','❌','⭕','🔴','🟠','🟡','🟢','🔵','🟣','⚫','⚪','🔶','🔷','🔺','🔻','⬅️','➡️','↩️','↪️','❗','❓','💡','🔔','📌','📍'] },
+  { g: '⭐ Star / Rong / Prize', e: ['⭐','✨','⚡','👑','💎','🏆','🥇','🎖️','🏅','🎗️','🔮','🪙','💰','🎁','🎀','🟩','🟨','🟦'] }
+];
+var tabLabelsSaved = {};
+
+function tabDef(k) {
+  for (var g = 0; g < TAB_DEFS.length; g++)
+    for (var i = 0; i < TAB_DEFS[g].items.length; i++)
+      if (TAB_DEFS[g].items[i].k === k) return TAB_DEFS[g].items[i];
+  return null;
+}
+async function loadTabLabels() {
+  var rows = await api('/rest/v1/app_settings?select=value&key=eq.tab_labels');
+  tabLabelsSaved = {};
+  if (rows && rows.length && rows[0].value) {
+    try { tabLabelsSaved = JSON.parse(rows[0].value) || {}; } catch (e) { tabLabelsSaved = {}; }
+  }
+  renderTabLabels();
+}
+function renderTabLabels() {
+  var html = '';
+  TAB_DEFS.forEach(function (g) {
+    html += '<div class="tabgroup">' + esc(g.group) + '</div>';
+    g.items.forEach(function (d) {
+      var sv = tabLabelsSaved[d.k] || {};
+      var icon = sv.icon ? sv.icon : d.icon;
+      var name = sv.name ? sv.name : d.name;
+      var hidden = !!sv.hidden;
+      html += '<div class="tabrow' + (hidden ? ' hiddenrow' : '') + '" data-row="' + d.k + '">' +
+        '<div class="where">' + esc(d.where) + ' · আগের: ' +
+          esc((d.icon ? d.icon + ' ' : '') + d.name) +
+          (hidden ? ' · <b>এখন লুকানো আছে</b>' : '') + '</div>' +
+        '<div class="fields">' +
+          '<input type="text" class="ic" data-ic="' + d.k + '" maxlength="8" value="' + esc(icon) + '" aria-label="icon">' +
+          '<input type="text" class="nm" data-nm="' + d.k + '" maxlength="40" value="' + esc(name) + '" aria-label="নাম">' +
+        '</div>' +
+        '<div class="emojipick" data-pick="' + d.k + '">' +
+          EMOJI_GROUPS.map(function (gr) {
+            return '<div class="emojigroup">' + esc(gr.g) + '</div>' +
+              gr.e.map(function (e) {
+                return '<button type="button" data-emoji="' + e + '">' + e + '</button>';
+              }).join('');
+          }).join('') +
+          '<div class="where" style="width:100%">নিজের পছন্দের emoji উপরের icon ঘরে type-ও করা যাবে।</div>' +
+        '</div>' +
+        (d.k === 'nav_home'
+          ? '<div class="warnbox">⚠️ সতর্ক: <b>হোম tab লুকালে</b> user-রা প্রথম পেজে ' +
+            '(নামাজের সময়, ঘড়ি) সহজে যেতে পারবে না। অ্যাপ খুললে হোম পেজই আগে আসবে, ' +
+            'কিন্তু নিচে হোম বোতাম থাকবে না। ভেবেচিন্তে লুকাও।</div>'
+          : '') +
+        '<div class="rowbtns">' +
+          '<button type="button" class="btn-ghost" data-act="pick" data-k="' + d.k + '">😀 Icon বেছে নাও</button>' +
+          '<button type="button" class="' + (hidden ? 'btn-green' : 'btn-danger') +
+            '" data-act="hide" data-k="' + d.k + '" style="margin-top:0">' +
+            (hidden ? '👁️ ফিরিয়ে আনো' : '🚫 Remove (লুকাও)') + '</button>' +
+          '<button type="button" class="btn-ghost" data-act="reset" data-k="' + d.k + '">↩️ Reset</button>' +
+        '</div>' +
+        '<input type="hidden" data-hid="' + d.k + '" value="' + (hidden ? '1' : '') + '">' +
+      '</div>';
+    });
+  });
+  $('tabNameBox').innerHTML = html;
+}
+function collectTabLabels() {
+  var out = {};
+  TAB_DEFS.forEach(function (g) {
+    g.items.forEach(function (d) {
+      var ic = document.querySelector('[data-ic="' + d.k + '"]');
+      var nm = document.querySelector('[data-nm="' + d.k + '"]');
+      var hid = document.querySelector('[data-hid="' + d.k + '"]');
+      if (!ic || !nm || !hid) return;
+      var icon = ic.value.trim(), name = nm.value.trim();
+      var hidden = hid.value === '1';
+      var entry = {
+        name: (name && name !== d.name) ? name : '',
+        icon: (icon !== d.icon) ? icon : '',
+        hidden: hidden
+      };
+      if (entry.name || entry.icon || entry.hidden) out[d.k] = entry;
+    });
+  });
+  return out;
+}
+async function saveTabLabels(obj) {
+  var body = JSON.stringify({ key: 'tab_labels', value: JSON.stringify(obj) });
+  for (var attempt = 0; attempt < 2; attempt++) {
+    var res;
+    try {
+      res = await fetch(SUPABASE_URL + '/rest/v1/app_settings?on_conflict=key', {
+        method: 'POST',
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': 'Bearer ' + ((session && session.access_token) || SUPABASE_KEY),
+          'Content-Type': 'application/json',
+          'Prefer': 'resolution=merge-duplicates,return=representation'
+        },
+        body: body
+      });
+    } catch (e) {
+      throw new Error('Internet connection পাওয়া যাচ্ছে না। Connection ঠিক করে আবার চেষ্টা করো।');
+    }
+    if (res.ok) { tabLabelsSaved = obj; renderTabLabels(); return; }
+    if (res.status === 401 && attempt === 0 && await refreshSession()) continue;
+    throw new Error(banglaError(res.status, parseBody(await res.text())));
+  }
+}
+async function doSaveTabLabels(btn) {
+  var obj = collectTabLabels();
+  var navKeys = ['nav_home', 'nav_quran', 'nav_hadith', 'nav_dua', 'nav_tasbih'];
+  if (navKeys.every(function (k) { return obj[k] && obj[k].hidden; })) {
+    toast('নিচের ৫টা tab-ই লুকানো যাবে না — অন্তত একটা রাখতেই হবে, নাহলে user কোথাও যেতে পারবে না।', true);
+    return;
+  }
+  if (btn) { btn.disabled = true; btn.textContent = 'Save হচ্ছে…'; }
+  try {
+    await saveTabLabels(obj);
+    toast('✅ Save হলো। অ্যাপ আবার খুললেই নতুন নাম/icon/লুকানো দেখাবে।');
+  } catch (err) { toast(err.message, true); }
+  finally {
+    document.querySelectorAll('.saveTabLabelsBtn').forEach(function (b) {
+      b.disabled = false; b.textContent = '💾 সব Save করো';
+    });
+  }
+}
+
 /* ================= সব load ================= */
 async function loadAll() {
   await loadCategories();
@@ -1598,6 +1818,52 @@ function bindEvents() {
                    .catch(function (e) { toast(e.message, true); });
   });
   $('saveApkBtn').addEventListener('click', saveApkUrl);
+  document.querySelectorAll('.saveTabLabelsBtn').forEach(function (b) {
+    b.addEventListener('click', function () { doSaveTabLabels(b); });
+  });
+  $('resetAllTabsBtn').addEventListener('click', async function () {
+    if (!confirm('সব tab-এর নাম, icon আর লুকানো আগের মতো হয়ে যাবে। ঠিক আছে?')) return;
+    try {
+      await saveTabLabels({});
+      toast('↩️ সব আগের মতো হলো। অ্যাপ আবার খুললেই আগের নাম/icon সব ফিরে আসবে।');
+    } catch (err) { toast(err.message, true); }
+  });
+  $('tabNameBox').addEventListener('click', async function (ev) {
+    var em = ev.target.closest('button[data-emoji]');
+    if (em) {
+      var pick = em.closest('[data-pick]');
+      var ic = document.querySelector('[data-ic="' + pick.getAttribute('data-pick') + '"]');
+      if (ic) ic.value = em.getAttribute('data-emoji');
+      pick.classList.remove('open');
+      return;
+    }
+    var b = ev.target.closest('button[data-act]');
+    if (!b) return;
+    var k = b.getAttribute('data-k'), act = b.getAttribute('data-act');
+    if (act === 'pick') {
+      var p = document.querySelector('[data-pick="' + k + '"]');
+      if (p) p.classList.toggle('open');
+    } else if (act === 'hide') {
+      var hid = document.querySelector('[data-hid="' + k + '"]');
+      var row = document.querySelector('[data-row="' + k + '"]');
+      var nowHidden = hid.value !== '1';
+      hid.value = nowHidden ? '1' : '';
+      row.classList.toggle('hiddenrow', nowHidden);
+      b.textContent = nowHidden ? '👁️ ফিরিয়ে আনো' : '🚫 Remove (লুকাও)';
+      b.className = nowHidden ? 'btn-green' : 'btn-danger';
+      b.style.marginTop = '0';
+      toast(nowHidden
+        ? '🚫 লুকানো ঠিক হলো — উপরে/নিচে Save করলেই অ্যাপ থেকে যাবে।'
+        : '👁️ ফিরিয়ে আনা ঠিক হলো — Save করলেই অ্যাপে আবার আসবে।');
+    } else if (act === 'reset') {
+      var d = tabDef(k);
+      if (!d) return;
+      document.querySelector('[data-ic="' + k + '"]').value = d.icon;
+      document.querySelector('[data-nm="' + k + '"]').value = d.name;
+      document.querySelector('[data-hid="' + k + '"]').value = '';
+      await doSaveTabLabels(null);
+    }
+  });
   $('copyDlBtn').addEventListener('click', function () {
     $('dlLink').value = dlPageLink();
     $('dlLink').select();
