@@ -6,7 +6,8 @@
 <title>সহজ দ্বীন শিক্ষা — Admin Site</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.maateen.me/solaiman-lipi/font.css" rel="stylesheet">
 <style>
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
@@ -37,9 +38,36 @@
   select option{color:#111}
   textarea{min-height:88px;resize:vertical;line-height:1.8}
   textarea.ar, .ar{
-    font-family:'Noto Naskh Arabic','Hind Siliguri',serif;
-    direction:rtl;text-align:right;font-size:21px;line-height:2;
+    font-family:'Amiri','Noto Naskh Arabic',serif;
+    direction:rtl;text-align:right;font-size:24px;line-height:1.95;
   }
+  textarea.pron, .pron{
+    font-family:'SolaimanLipi','Noto Sans Bengali',sans-serif;
+    font-size:17px;line-height:1.8;
+  }
+  textarea.bnfield{font-family:'Noto Serif Bengali',serif;line-height:1.75}
+  .item .bn{font-family:'Noto Serif Bengali',serif}
+  .pronband{
+    background:rgba(245,192,78,.12);border:1px solid rgba(245,192,78,.35);
+    border-radius:8px;padding:7px 11px;margin:7px 0;
+    font-family:'SolaimanLipi','Noto Sans Bengali',sans-serif;
+    font-size:17px;line-height:1.8;white-space:pre-wrap;word-break:break-word;
+  }
+  .pronband .plabel{display:block;font-size:12px;color:#bfe3c8;
+    font-family:'Hind Siliguri',sans-serif}
+  .preview{
+    background:linear-gradient(170deg,#f1e7cf,#f7f0dc 60%,#eee1c6);
+    color:#1c2a20;border-radius:14px;padding:14px 16px;margin-top:16px;
+  }
+  .preview h4{margin:0 0 8px;font-size:14px;color:#5b6b5e}
+  .preview .ptitle{font-weight:700;font-size:17px;line-height:1.5}
+  .preview .ar{color:#1c2a20}
+  .preview .pronband{background:#e9dcc0;border:0;border-radius:0;
+    margin:6px -16px;padding:7px 16px;color:#1c2a20}
+  .preview .pronband .plabel{color:#5b6b5e}
+  .preview .bn{font-family:'Noto Serif Bengali',serif;font-size:17px;
+    line-height:1.75;white-space:pre-wrap;word-break:break-word}
+  .preview .ref{color:#5b6b5e;font-size:13.5px;margin-top:5px}
   input:focus,textarea:focus,select:focus{outline:2px solid #4ade80;border-color:#4ade80}
   button{
     font-family:inherit;cursor:pointer;border-radius:13px;
@@ -193,13 +221,26 @@
         <label for="fArabic">৪) আরবি লেখা (জের-জবর-পেশসহ)</label>
         <textarea id="fArabic" class="ar" dir="rtl" placeholder="আরবি লেখা এখানে"></textarea>
 
-        <label for="fBangla">৫) বাংলা অর্থ</label>
-        <textarea id="fBangla" placeholder="বাংলা অর্থ এখানে"></textarea>
+        <label for="fPron">৫) বাংলা উচ্চারণ (ঐচ্ছিক)</label>
+        <textarea id="fPron" class="pron" placeholder="বাংলা উচ্চারণ এখানে — খালি রাখলে app আরবি থেকে নিজে বানিয়ে দেখাবে"></textarea>
+        <p class="note">খালি রাখলে app আরবি লেখার জের-জবর-পেশ থেকে নিজে উচ্চারণ বানিয়ে দেখাবে। নিজে লিখে দিলে হুবহু সেটাই দেখাবে।</p>
 
-        <label for="fReference">৬) রেফারেন্স</label>
+        <label for="fBangla">৬) বাংলা অর্থ</label>
+        <textarea id="fBangla" class="bnfield" placeholder="বাংলা অর্থ এখানে"></textarea>
+
+        <label for="fReference">৭) রেফারেন্স</label>
         <input id="fReference" type="text" placeholder="কিতাবের নাম ও নম্বর">
 
         <label class="pinrow"><input type="checkbox" id="fPin"><span>📌 বিভাগের একদম <b>top</b>-এ রাখো</span></label>
+
+        <div class="preview" id="livePreview">
+          <h4>👁️ অ্যাপে যেমন দেখাবে (live preview)</h4>
+          <div class="ptitle" id="pvTitle"></div>
+          <div class="ar" id="pvArabic" dir="rtl"></div>
+          <div class="pronband" id="pvPronWrap"><span class="plabel">উচ্চারণ (সাহায্য — মূল আরবিই আসল)</span><span id="pvPron"></span></div>
+          <div class="bn" id="pvBangla"></div>
+          <div class="ref" id="pvReference"></div>
+        </div>
         <button type="button" class="btn-main" id="publishBtn">⬆ Publish করো — অ্যাপে upload হবে</button>
         <button type="button" class="btn-ghost" id="cancelEditBtn" hidden style="width:100%;margin-top:10px">✖ Edit বাতিল করো</button>
       </div>
@@ -435,6 +476,10 @@ function banglaError(status, data) {
   var code = (data && data.code) || '';
   var all = code + ' ' + msg;
 
+  if (/PGRST204|Could not find the 'pron' column/i.test(all)) {
+    return 'Database-এ উচ্চারণের জায়গা (pron column) এখনো তৈরি হয়নি। ' +
+           'Supabase Dashboard → SQL Editor-এ setup.sql আবার Run করো।';
+  }
   if (/PGRST205|Could not find the table|relation .* does not exist|schema cache/i.test(all)) {
     return 'Database table তৈরি হয়নি। Supabase Dashboard → SQL Editor-এ গিয়ে setup.sql ফাইলের ' +
            'পুরো লেখা paste করে Run করো, তারপর এখানে আবার চেষ্টা করো।';
@@ -511,7 +556,9 @@ async function api(path, opts, isRetry) {
       clearSession();
       showLogin();
     }
-    throw new Error(banglaError(res.status, data));
+    var err = new Error(banglaError(res.status, data));
+    err.status = res.status; err.data = data;
+    throw err;
   }
   return data;
 }
@@ -636,6 +683,7 @@ function formCategory() {
 function clearForm() {
   $('fTitle').value = '';
   $('fArabic').value = '';
+  $('fPron').value = '';
   $('fBangla').value = '';
   $('fReference').value = '';
   $('fPin').checked = false;
@@ -643,6 +691,28 @@ function clearForm() {
   $('formTitle').textContent = '✍️ নতুন লেখা Publish করো';
   $('publishBtn').textContent = '⬆ Publish করো — অ্যাপে upload হবে';
   $('cancelEditBtn').hidden = true;
+  updatePreview();
+}
+
+/* লেখার সময়ই অ্যাপের মতো সাজে live preview:
+   আরবি Amiri, উচ্চারণ SolaimanLipi band, অর্থ Noto Serif Bengali। */
+function updatePreview() {
+  var title = $('fTitle').value.trim();
+  var arabic = $('fArabic').value.trim();
+  var pron = $('fPron').value.trim();
+  var bangla = $('fBangla').value.trim();
+  var ref = $('fReference').value.trim();
+  $('pvTitle').textContent = title;
+  $('pvTitle').hidden = !title;
+  $('pvArabic').textContent = arabic;
+  $('pvArabic').hidden = !arabic;
+  $('pvPronWrap').hidden = !(pron || arabic);
+  $('pvPron').textContent = pron ||
+    '(উচ্চারণ খালি — app আরবি থেকে নিজে বানিয়ে দেখাবে)';
+  $('pvBangla').textContent = bangla;
+  $('pvBangla').hidden = !bangla;
+  $('pvReference').textContent = ref ? 'রেফারেন্স: ' + ref : '';
+  $('pvReference').hidden = !ref;
 }
 
 async function nextSortOrder(section, category) {
@@ -772,6 +842,7 @@ async function doPublish() {
   if (busy) return;
   var title = $('fTitle').value.trim();
   var arabic = $('fArabic').value.trim();
+  var pron = $('fPron').value.trim();
   var bangla = $('fBangla').value.trim();
   if (!title) { toast('আগে শিরোনাম লেখো।', true); $('fTitle').focus(); return; }
   if (!arabic && !bangla) {
@@ -783,6 +854,7 @@ async function doPublish() {
     category: formCategory(),
     title: title,
     arabic: arabic || null,
+    pron: pron || null,
     bangla: bangla || null,
     reference: $('fReference').value.trim() || null
   };
@@ -793,16 +865,38 @@ async function doPublish() {
     if ($('fPin').checked) {
       payload.sort_order = await topSortOrder(payload.section, payload.category, editingId);
     }
-    if (editingId) {
-      payload.updated_at = new Date().toISOString();
-      await api('/rest/v1/content_items?id=eq.' + encodeURIComponent(editingId),
-                { method: 'PATCH', body: payload });
+    var pronDropped = false;
+    async function sendPayload() {
+      if (editingId) {
+        payload.updated_at = new Date().toISOString();
+        await api('/rest/v1/content_items?id=eq.' + encodeURIComponent(editingId),
+                  { method: 'PATCH', body: payload });
+      } else {
+        await api('/rest/v1/content_items', { method: 'POST', body: payload });
+      }
+    }
+    if (!editingId && !$('fPin').checked) {
+      payload.sort_order = await nextSortOrder(payload.section, payload.category);
+    }
+    try {
+      await sendPayload();
+    } catch (err) {
+      /* pron column এখনো না থাকলে (setup.sql আবার Run হয়নি)
+         লেখা fail করবে না — উচ্চারণ ছাড়া আবার পাঠাও। */
+      var info = ((err.data && err.data.code) || '') + ' ' +
+                 ((err.data && err.data.message) || err.message || '');
+      if (!/PGRST204|pron/i.test(info)) throw err;
+      delete payload.pron;
+      pronDropped = true;
+      await sendPayload();
+    }
+    if (pronDropped) {
+      toast('✅ লেখা Publish হয়েছে, কিন্তু নিজে লেখা উচ্চারণ save হয়নি — ' +
+            'Supabase SQL Editor-এ setup.sql আবার Run করো। ততদিন app ' +
+            'আরবি থেকে নিজে উচ্চারণ বানিয়ে দেখাবে।', true);
+    } else if (editingId) {
       toast('✅ পরিবর্তন Save হয়েছে — অ্যাপে update হয়ে যাবে।');
     } else {
-      if (!$('fPin').checked) {
-        payload.sort_order = await nextSortOrder(payload.section, payload.category);
-      }
-      await api('/rest/v1/content_items', { method: 'POST', body: payload });
       toast('✅ Publish হলো — ' + sectionLabel(payload.section) + '-এ upload হয়ে গেছে।');
     }
     /* List-এ ঠিক ওই section/বিভাগ দেখাও, যাতে নিজে check করতে পারো */
@@ -842,11 +936,13 @@ function startEdit(id) {
   }
   $('fTitle').value = it.title || '';
   $('fArabic').value = it.arabic || '';
+  $('fPron').value = it.pron || '';
   $('fBangla').value = it.bangla || '';
   $('fReference').value = it.reference || '';
   $('formTitle').textContent = '✏️ লেখা Edit করো';
   $('publishBtn').textContent = '💾 পরিবর্তন Save করো';
   $('cancelEditBtn').hidden = false;
+  updatePreview();
   switchTab('write');
   toast('Edit mode চালু — বদলে Save করো।');
 }
@@ -903,6 +999,8 @@ function itemCard(it, actionsHtml) {
     (it.category ? '<span class="chip gold">' + esc(it.category) + '</span>' : '') +
     ((Number(it.sort_order) || 0) < 0 ? '<span class="chip gold">📌 Top-এ</span>' : '') + '</div>' +
     (it.arabic ? '<div class="ar">' + esc(it.arabic) + '</div>' : '') +
+    (it.pron ? '<div class="pronband"><span class="plabel">উচ্চারণ (সাহায্য — মূল আরবিই আসল)</span>' + esc(it.pron) + '</div>'
+      : (it.arabic ? '<div class="pronband"><span class="plabel">উচ্চারণ (সাহায্য — মূল আরবিই আসল)</span>(app আরবি থেকে নিজে বানিয়ে দেখাবে)</div>' : '')) +
     (it.bangla ? '<div class="bn">' + esc(it.bangla) + '</div>' : '') +
     (it.reference ? '<div class="ref">📌 রেফারেন্স: ' + esc(it.reference) + '</div>' : '') +
     '<div class="actions">' + actionsHtml + '</div></div>';
@@ -1419,6 +1517,10 @@ function bindEvents() {
 
   $('fSection').addEventListener('change', onSectionChange);
   $('publishBtn').addEventListener('click', doPublish);
+  ['fTitle', 'fArabic', 'fPron', 'fBangla', 'fReference'].forEach(function (id) {
+    $(id).addEventListener('input', updatePreview);
+  });
+  updatePreview();
   $('cancelEditBtn').addEventListener('click', function () {
     clearForm();
     toast('Edit বাতিল করা হলো।');
