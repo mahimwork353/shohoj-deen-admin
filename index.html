@@ -342,12 +342,20 @@
         <h2>📊 Dashboard</h2>
         <p class="sub" id="dashNote">User ও download-এর হিসাব এখানে দেখা যাবে।</p>
         <div class="statgrid">
-          <div class="stat"><div class="big" id="statOnline">—</div><div class="lbl">🟢 এখন online<br>(শেষ ৫ মিনিট)</div></div>
+          <div class="stat"><div class="big" id="statOnline">—</div><div class="lbl">🟢 এখন online<br>(শেষ ৩ মিনিট)</div></div>
           <div class="stat"><div class="big" id="statUsers">—</div><div class="lbl">👥 মোট user<br>(অ্যাপ চালিয়েছে)</div></div>
           <div class="stat"><div class="big" id="statDownloads">—</div><div class="lbl">⬇️ APK download<br>(এই link থেকে)</div></div>
           <div class="stat"><div class="big" id="statPublished">—</div><div class="lbl">✍️ প্রকাশিত লেখা<br>(তোমার যোগ করা)</div></div>
         </div>
         <button type="button" class="btn-ghost" id="refreshDashBtn" style="width:100%">🔄 নতুন করে হিসাব load করো</button>
+      </div>
+      <div class="card">
+        <h2>🟢 কে online আছে, কোথা থেকে</h2>
+        <p class="sub">শেষ ৩ মিনিটে অ্যাপ খোলা ছিল এমন user-এর list। দেশ/শহর internet-এর
+          ঠিকানা থেকে আনুমানিক; জেলা/উপজেলা অ্যাপে বেছে নেওয়া জায়গা থেকে।
+          নাম, phone নম্বর বা exact বাড়ি এখানে আসে না।</p>
+        <div id="onlineSummary"><div class="empty">Load হচ্ছে…</div></div>
+        <div id="onlineList" style="margin-top:10px"></div>
       </div>
       <div class="card">
         <h2>⬇️ APK download link</h2>
@@ -1452,7 +1460,7 @@ function dlPageLink() {
 }
 async function loadDashboard() {
   $('dlLink').value = dlPageLink();
-  var since = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+  var since = new Date(Date.now() - 3 * 60 * 1000).toISOString();
   var jobs = [
     ['statOnline', '/rest/v1/app_users?select=device_id&last_seen=gte.' + encodeURIComponent(since)],
     ['statUsers', '/rest/v1/app_users?select=device_id'],
@@ -1471,12 +1479,75 @@ async function loadDashboard() {
   $('dashNote').textContent = missing
     ? '⚠️ হিসাবের table এখনো তৈরি হয়নি — Supabase SQL Editor-এ নতুন setup.sql আবার Run করো। ' +
       'Online user-এর data অ্যাপের পরের version থেকে আসবে।'
-    : 'Online = শেষ ৫ মিনিটে অ্যাপ চালিয়েছে। Online user-এর data অ্যাপের পরের version থেকে আসবে; ' +
+    : 'Online = শেষ ৩ মিনিটে অ্যাপ খোলা ছিল। কে কোথা থেকে online, নিচের list-এ দেখো; ' +
       'download গোনা হবে নিচের link থেকে।';
+  loadOnlineList().catch(function () { });
   try {
     var rows = await api('/rest/v1/app_settings?select=value&key=eq.apk_url');
     if (rows && rows.length) $('apkUrl').value = rows[0].value || '';
   } catch (e) { /* table না থাকলে note-এ বলা আছে */ }
+}
+/* কে online, কোথা থেকে: app_users-এর শেষ ৩ মিনিটের row (admin login-এই পড়া যায়) */
+function agoText(iso) {
+  var s = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
+  if (s < 60) return bnNum(s) + ' সেকেন্ড আগে';
+  return bnNum(Math.round(s / 60)) + ' মিনিট আগে';
+}
+function countBy(rows, key) {
+  var m = {};
+  rows.forEach(function (r) {
+    var v = (r[key] || '').trim();
+    if (v) m[v] = (m[v] || 0) + 1;
+  });
+  return Object.keys(m).sort(function (a, b) { return m[b] - m[a]; })
+    .map(function (k) { return k + ' ' + bnNum(m[k]) + ' জন'; }).join(' · ');
+}
+async function loadOnlineList() {
+  var box = $('onlineList'), sum = $('onlineSummary');
+  if (!box) return;
+  var since = new Date(Date.now() - 3 * 60 * 1000).toISOString();
+  var rows;
+  try {
+    rows = await api('/rest/v1/app_users?select=*&last_seen=gte.' +
+      encodeURIComponent(since) + '&order=last_seen.desc&limit=200');
+  } catch (e) {
+    sum.innerHTML = '<div class="empty">⚠️ Online list আসছে না — Supabase SQL Editor-এ ' +
+      'নতুন setup.sql আবার Run করো।</div>';
+    box.innerHTML = '';
+    return;
+  }
+  rows = rows || [];
+  if (!rows.length) {
+    sum.innerHTML = '<div class="empty">এখন কেউ online নেই। নতুন version-এর অ্যাপ ' +
+      'খুললেই এখানে দেখাবে।</div>';
+    box.innerHTML = '';
+    return;
+  }
+  var lines = ['🟢 এখন online: <b>' + bnNum(rows.length) + ' জন</b>'];
+  var byCountry = countBy(rows, 'country');
+  var byCity = countBy(rows, 'city');
+  var byDistrict = countBy(rows, 'district');
+  if (byCountry) lines.push('🌍 দেশ: ' + esc(byCountry));
+  if (byCity) lines.push('🏙️ শহর (আনুমানিক): ' + esc(byCity));
+  if (byDistrict) lines.push('📍 জেলা (অ্যাপে বেছে নেওয়া): ' + esc(byDistrict));
+  sum.innerHTML = lines.map(function (l) {
+    return '<p class="sub" style="margin:4px 0">' + l + '</p>';
+  }).join('');
+  box.innerHTML = rows.map(function (r) {
+    var place = [r.city, r.country].filter(Boolean).join(', ');
+    var chosen = [r.upazila, r.district].filter(Boolean).join(', ');
+    var bits = [];
+    if (place) bits.push('🌍 ' + esc(place));
+    if (chosen) bits.push('📍 ' + esc(chosen));
+    if (r.device_model) bits.push('📱 ' + esc(r.device_model));
+    if (r.android_version) bits.push(esc(r.android_version));
+    if (r.app_version) bits.push('অ্যাপ ' + esc(r.app_version));
+    if (r.language) bits.push('🗣️ ' + esc(r.language));
+    bits.push('🕐 শেষ online ' + agoText(r.last_seen) +
+      ' (' + esc(fmtDate(r.last_seen)) + ')');
+    return '<div class="item"><div class="sub" style="margin:0">' +
+      bits.join(' · ') + '</div></div>';
+  }).join('');
 }
 async function saveApkUrl() {
   var url = $('apkUrl').value.trim();
