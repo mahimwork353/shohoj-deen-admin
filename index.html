@@ -373,6 +373,36 @@
         <input id="dlLink" type="text" readonly>
         <button type="button" class="btn-ghost" id="copyDlBtn" style="width:100%;margin-top:10px">📋 link কপি করো</button>
       </div>
+      <div class="card">
+        <h2>🔄 সবার phone-এ update পাঠাও</h2>
+        <p class="sub">নতুন version বের হলে এখানে নম্বর আর link বসিয়ে
+          <b>update পাঠাও</b> চাপ দাও। যাদের phone-এ পুরনো অ্যাপ আছে,
+          অ্যাপ খুললেই উপরে বড় করে দেখাবে “🔄 Version 2” —
+          “download নাও” চাপ দিলেই নতুনটা নামবে, “কী কী বদলেছে”
+          চাপ দিলে change list দেখবে, “পরে” চাপ দিলে আগেরটাই চলবে।</p>
+        <label for="updVersion">নতুন version-এর নম্বর</label>
+        <input id="updVersion" type="number" inputmode="numeric" min="1" placeholder="যেমন: 15">
+        <p class="sub" style="margin:6px 0 0">শুধু নম্বরটা বসাও। যেমন v20-এর নম্বর <b>15</b>,
+          v18-এর নম্বর ছিল 13। নম্বর আগের চেয়ে বড় হলেই সবার phone-এ update দেখাবে।</p>
+        <label for="updUrl">update নামানোর link</label>
+        <input id="updUrl" type="url" placeholder="https://…/app-release.apk">
+        <p class="sub" style="margin:6px 0 0">নতুন APK-এর link বসাও। খালি রাখলে উপরের
+          “অ্যাপের আসল link”-টাই যাবে।</p>
+        <label for="updName">version-এর নাম (মানুষ যা দেখবে)</label>
+        <input id="updName" type="text" placeholder="যেমন: 2" value="2">
+        <p class="sub" style="margin:6px 0 0">অ্যাপের উপরে শুধু বড় করে দেখাবে “🔄 Version 2”।</p>
+        <label for="updChanges">কী কী বদলেছে (এক লাইনে একটা)</label>
+        <textarea id="updChanges" rows="7">তাফসীরে ইবনে কাসির (বাংলা, offline)
+Calendar ৩ tab + সরকারি ছুটি + শুক্রবার লাল
+হানাফি / তিন মাযহাব নামাজের সময়
+বাংলা অনুবাদ মানুষের কণ্ঠে
+সব জায়গায় back arrow
+আফাসি পরিষ্কার sound</textarea>
+        <p class="sub" style="margin:6px 0 0">“কী কী বদলেছে” button চাপ দিলে এই list-টা দেখবে।
+          পুরনো অ্যাপেও notice আকারে এই list-টাই যাবে।</p>
+        <button type="button" class="btn-green" id="sendUpdateBtn" style="margin-top:14px">🔄 update পাঠাও</button>
+        <p class="sub" id="updMsg" style="margin:10px 0 0"></p>
+      </div>
     </section>
     <!-- ---- Message box ("আমাদের লিখো") ---- -->
     <section id="panel-messages" hidden>
@@ -1490,6 +1520,16 @@ async function loadDashboard() {
     var rows = await api('/rest/v1/app_settings?select=value&key=eq.apk_url');
     if (rows && rows.length) $('apkUrl').value = rows[0].value || '';
   } catch (e) { /* table না থাকলে note-এ বলা আছে */ }
+  try {
+    var urows = await api('/rest/v1/app_settings?select=key,value&key=in.' +
+      '(latest_version_code,update_url,latest_version_name,changelog)');
+    (urows || []).forEach(function (r) {
+      if (r.key === 'latest_version_code') $('updVersion').value = r.value || '';
+      else if (r.key === 'update_url') $('updUrl').value = r.value || '';
+      else if (r.key === 'latest_version_name' && r.value) $('updName').value = r.value;
+      else if (r.key === 'changelog' && r.value) $('updChanges').value = r.value;
+    });
+  } catch (e) { /* table না থাকলে note-এ বলা আছে */ }
 }
 /* কে online, কোথা থেকে: app_users-এর শেষ ৩ মিনিটের row (admin login-এই পড়া যায়) */
 function agoText(iso) {
@@ -1575,6 +1615,51 @@ async function saveApkUrl() {
     toast('✅ Save হলো। এখন নিচের download link-টা সবাইকে দাও।');
   } catch (err) { toast(err.message, true); }
   finally { btn.disabled = false; btn.textContent = '💾 রেখে দাও'; }
+}
+/* সবার phone-এ update: app_settings-এ latest_version_code / update_url /
+   notice_title / notice_body — অ্যাপের RemoteNoticeBanner এই key-গুলোই পড়ে */
+async function sendUpdate() {
+  var msg = $('updMsg');
+  var ver = $('updVersion').value.trim();
+  var url = $('updUrl').value.trim() || $('apkUrl').value.trim();
+  if (!/^\d+$/.test(ver) || parseInt(ver, 10) < 1) {
+    msg.textContent = '⚠️ আগে নতুন version-এর নম্বর বসাও (যেমন v20 হলে 15)।';
+    toast('আগে version-এর নম্বর বসাও।', true); return;
+  }
+  if (!/^https?:\/\/.+/i.test(url)) {
+    msg.textContent = '⚠️ update নামানোর সঠিক link বসাও, অথবা উপরে অ্যাপের আসল link রেখে দাও।';
+    toast('আগে update-এর link বসাও।', true); return;
+  }
+  var btn = $('sendUpdateBtn');
+  btn.disabled = true; btn.textContent = 'পাঠাচ্ছি…'; msg.textContent = '';
+  try {
+    var res = await fetch(SUPABASE_URL + '/rest/v1/app_settings?on_conflict=key', {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': 'Bearer ' + ((session && session.access_token) || SUPABASE_KEY),
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=merge-duplicates,return=representation'
+      },
+      body: JSON.stringify([
+        { key: 'latest_version_code', value: String(parseInt(ver, 10)) },
+        { key: 'update_url', value: url },
+        { key: 'latest_version_name', value: $('updName').value.trim() },
+        { key: 'changelog', value: $('updChanges').value.trim() },
+        { key: 'notice_title', value: 'Version ' + $('updName').value.trim() },
+        { key: 'notice_body', value: $('updChanges').value.trim() }
+      ])
+    });
+    if (!res.ok) throw new Error(banglaError(res.status, parseBody(await res.text())));
+    $('updUrl').value = url;
+    msg.textContent = '✅ update পাঠানো হলো। পুরনো version-এর অ্যাপ খুললেই ' +
+      '“🔄 Version ' + $('updName').value.trim() + '” দেখাবে।';
+    toast('✅ update পাঠানো হলো।');
+  } catch (err) {
+    msg.textContent = '⚠️ update পাঠানো যায়নি: ' + err.message;
+    toast(err.message, true);
+  }
+  finally { btn.disabled = false; btn.textContent = '🔄 update পাঠাও'; }
 }
 /* ?dl=1 — download গুনে আসল APK-তে পাঠায় (login লাগে না) */
 async function handleDownloadRedirect() {
@@ -1903,6 +1988,7 @@ function bindEvents() {
                    .catch(function (e) { toast(e.message, true); });
   });
   $('saveApkBtn').addEventListener('click', saveApkUrl);
+  $('sendUpdateBtn').addEventListener('click', sendUpdate);
   document.querySelectorAll('.saveTabLabelsBtn').forEach(function (b) {
     b.addEventListener('click', function () { doSaveTabLabels(b); });
   });
