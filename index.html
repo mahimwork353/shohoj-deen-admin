@@ -11,225 +11,229 @@
 <style>
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
-  body{
-    margin:0;padding:0 12px 90px;
+  body{margin:0;padding:0 12px 100px;font-size:17px;line-height:1.65;
     font-family:'Hind Siliguri',system-ui,-apple-system,'Noto Sans Bengali','Segoe UI',sans-serif;
-    background:linear-gradient(170deg,#0c2b22,#071a14 60%);
-    color:#eef7ee;min-height:100vh;
-  }
-  .wrap{max-width:640px;margin:0 auto}
-  header{padding:22px 4px 14px}
-  header h1{margin:0;font-size:25px;line-height:1.3}
-  header p{margin:5px 0 0;color:#bfe3c8;font-size:14.5px;line-height:1.6}
-  .userbar{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
-  .userbar .email{color:#f5c04e;font-size:14px;word-break:break-all;flex:1;min-width:140px}
-  .card{
-    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13);
-    border-radius:18px;padding:16px;margin:12px 0;
-  }
-  .card h2{margin:0 0 6px;font-size:19px}
-  .card .sub{color:#bfe3c8;font-size:13.5px;line-height:1.65;margin:0 0 8px}
-  label{display:block;font-size:14.5px;color:#bfe3c8;margin:14px 0 6px;font-weight:600}
-  input,textarea,select{
-    width:100%;padding:14px;border-radius:12px;font-size:16px;
-    border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.28);
-    color:#fff;font-family:inherit;
-  }
+    background:linear-gradient(170deg,#0d3327,#071a14 60%);color:#f2f8f2;min-height:100vh}
+  .wrap{max-width:660px;margin:0 auto}
+  header{padding:24px 4px 10px;text-align:center}
+  header h1{margin:0;font-size:28px;line-height:1.35;color:#f5c04e}
+  header p{margin:6px 0 0;color:#cdeeda;font-size:16px;line-height:1.7}
+  .userbar{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap;
+    background:rgba(255,255,255,.06);border:1px solid rgba(245,192,78,.45);border-radius:16px;padding:10px 12px}
+  .userbar .email{color:#f5c04e;font-size:15.5px;word-break:break-all;flex:1;min-width:140px;text-align:left}
+  .card{background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.16);
+    border-radius:20px;padding:20px 18px;margin:14px 0}
+  .card h2{margin:0 0 8px;font-size:23px;line-height:1.4;color:#fff}
+  .card .sub{color:#cdeeda;font-size:16px;line-height:1.8;margin:0 0 10px}
+  label{display:block;font-size:17px;color:#fff;margin:18px 0 7px;font-weight:700;line-height:1.5}
+  input,textarea,select{width:100%;padding:16px;border-radius:14px;font-size:17.5px;
+    border:1.5px solid rgba(255,255,255,.28);background:rgba(0,0,0,.32);color:#fff;font-family:inherit}
   select option{color:#111}
-  textarea{min-height:88px;resize:vertical;line-height:1.8}
-  textarea.ar, .ar{
-    font-family:'Amiri','Noto Naskh Arabic',serif;
-    direction:rtl;text-align:right;font-size:24px;line-height:1.95;
-  }
-  textarea.pron, .pron{
-    font-family:'SolaimanLipi','Noto Sans Bengali',sans-serif;
-    font-size:17px;line-height:1.8;
-  }
-  textarea.bnfield{font-family:'Noto Serif Bengali',serif;line-height:1.75}
+  textarea{min-height:92px;resize:vertical;line-height:1.85}
+  textarea.ar,.ar{font-family:'Amiri','Noto Naskh Arabic',serif;direction:rtl;text-align:right;font-size:26px;line-height:2}
+  textarea.pron,.pron{font-family:'SolaimanLipi','Noto Sans Bengali',sans-serif;font-size:18.5px;line-height:1.85}
+  textarea.bnfield{font-family:'Noto Serif Bengali',serif;line-height:1.8}
   .item .bn{font-family:'Noto Serif Bengali',serif}
-  .pronband{
-    background:rgba(245,192,78,.12);border:1px solid rgba(245,192,78,.35);
-    border-radius:8px;padding:7px 11px;margin:7px 0;
-    font-family:'SolaimanLipi','Noto Sans Bengali',sans-serif;
-    font-size:17px;line-height:1.8;white-space:pre-wrap;word-break:break-word;
-  }
-  .pronband .plabel{display:block;font-size:12px;color:#bfe3c8;
-    font-family:'Hind Siliguri',sans-serif}
-  .preview{
-    background:linear-gradient(170deg,#f1e7cf,#f7f0dc 60%,#eee1c6);
-    color:#1c2a20;border-radius:14px;padding:14px 16px;margin-top:16px;
-  }
-  .preview h4{margin:0 0 8px;font-size:14px;color:#5b6b5e}
-  .preview .ptitle{font-weight:700;font-size:17px;line-height:1.5}
+  .pronband{background:rgba(245,192,78,.13);border:1px solid rgba(245,192,78,.4);border-radius:10px;
+    padding:8px 12px;margin:7px 0;font-family:'SolaimanLipi','Noto Sans Bengali',sans-serif;
+    font-size:18.5px;line-height:1.85;white-space:pre-wrap;word-break:break-word}
+  .pronband .plabel{display:block;font-size:13px;color:#cdeeda;font-family:'Hind Siliguri',sans-serif}
+  .preview{background:linear-gradient(170deg,#f3ead2,#f8f2e0 60%,#efe3c8);color:#1c2a20;
+    border-radius:16px;padding:16px 18px;margin-top:18px;border:2px solid #f5c04e}
+  .preview h4{margin:0 0 8px;font-size:16px;color:#5b6b5e}
+  .preview .ptitle{font-weight:700;font-size:19px;line-height:1.55}
   .preview .ar{color:#1c2a20}
-  .preview .pronband{background:#e9dcc0;border:0;border-radius:0;
-    margin:6px -16px;padding:7px 16px;color:#1c2a20}
+  .preview .pronband{background:#e9dcc0;border:0;border-radius:0;margin:6px -18px;padding:8px 18px;color:#1c2a20}
   .preview .pronband .plabel{color:#5b6b5e}
-  .preview .bn{font-family:'Noto Serif Bengali',serif;font-size:17px;
-    line-height:1.75;white-space:pre-wrap;word-break:break-word}
-  .preview .ref{color:#5b6b5e;font-size:13.5px;margin-top:5px}
-  input:focus,textarea:focus,select:focus{outline:2px solid #4ade80;border-color:#4ade80}
-  button{
-    font-family:inherit;cursor:pointer;border-radius:13px;
-    min-height:52px;padding:12px 16px;font-size:16px;font-weight:600;
-  }
+  .preview .bn{font-family:'Noto Serif Bengali',serif;font-size:18.5px;line-height:1.8;white-space:pre-wrap;word-break:break-word}
+  .preview .ref{color:#5b6b5e;font-size:15px;margin-top:5px}
+  input:focus,textarea:focus,select:focus{outline:3px solid #f5c04e;border-color:#f5c04e}
+  button{font-family:inherit;cursor:pointer;border-radius:16px;min-height:58px;
+    padding:13px 16px;font-size:17.5px;font-weight:700;line-height:1.45}
   button:disabled{opacity:.55;cursor:wait}
-  .btn-main{
-    width:100%;border:0;margin-top:18px;font-size:17.5px;font-weight:700;
-    background:linear-gradient(120deg,#f5c04e,#e8930c);color:#231600;
-  }
+  button:active{transform:scale(.98)}
+  .btn-main{width:100%;border:0;margin-top:20px;font-size:19.5px;
+    background:linear-gradient(120deg,#f5c04e,#e8930c);color:#231600;box-shadow:0 4px 14px rgba(245,192,78,.35)}
   .btn-green{width:100%;border:0;margin-top:14px;background:linear-gradient(120deg,#16a34a,#0f766e);color:#fff}
-  .btn-ghost{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.25);color:#eef7ee}
-  .btn-danger{background:#7f1d1d;border:1px solid #b91c1c;color:#fff}
-  .btn-small{min-height:48px;padding:9px 13px;font-size:15px}
-  nav.tabs{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:8px 0 4px}
-  nav.tabs button{
-    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2);
-    color:#eef7ee;font-size:15.5px;line-height:1.35;
-  }
-  nav.tabs button.on{background:linear-gradient(120deg,#16a34a,#0f766e);border-color:#4ade80;font-weight:700}
+  .btn-ghost{background:rgba(255,255,255,.09);border:1.5px solid rgba(255,255,255,.3);color:#f2f8f2}
+  .btn-danger{background:#991b1b;border:1.5px solid #ef4444;color:#fff}
+  .btn-small{min-height:50px;padding:10px 14px;font-size:16px}
+  nav.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 6px}
+  .navgroup{grid-column:1/-1;color:#f5c04e;font-size:19px;font-weight:700;margin:16px 2px 0}
+  nav.tabs button{background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.22);
+    color:#f2f8f2;text-align:left;padding:14px;min-height:84px}
+  nav.tabs button .t{display:block;font-size:18.5px;font-weight:700;line-height:1.4}
+  nav.tabs button .d{display:block;font-size:14.5px;font-weight:400;color:#bfe3c8;line-height:1.55;margin-top:3px}
+  nav.tabs button.on{background:linear-gradient(120deg,#16a34a,#0f766e);border:2.5px solid #f5c04e}
+  nav.tabs button.on .d{color:#e7f6e7}
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .item{
-    background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.11);
-    border-radius:15px;padding:14px;margin:11px 0;
-  }
-  .item h3{margin:0 0 4px;font-size:17px;line-height:1.45}
-  .chips{display:flex;gap:7px;flex-wrap:wrap;margin:6px 0}
-  .chip{
-    font-size:12.5px;padding:3px 10px;border-radius:999px;
-    background:rgba(74,222,128,.14);border:1px solid rgba(74,222,128,.4);color:#bbf7d0;
-  }
-  .chip.gold{background:rgba(245,192,78,.13);border-color:rgba(245,192,78,.45);color:#fde68a}
-  .item .bn{font-size:15.5px;line-height:1.75;margin:7px 0;white-space:pre-wrap;word-break:break-word}
-  .item .ref{color:#bfe3c8;font-size:13.5px;margin:5px 0}
-  .item .meta{color:#8fb89c;font-size:12.5px;margin:5px 0}
-  .item .actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
-  .item .actions .wide{grid-column:1 / -1}
-  .empty{color:#bfe3c8;font-size:15px;line-height:1.7;padding:14px 2px;text-align:center}
-  .note{font-size:13.5px;color:#bfe3c8;line-height:1.75}
-  .note code, code.key{
-    background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18);
-    border-radius:7px;padding:1px 7px;font-size:13.5px;color:#fde68a;
-    font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;display:inline-block;
-  }
-  .count{color:#f5c04e;font-weight:700}
-  #toast{
-    position:fixed;left:12px;right:12px;bottom:14px;max-width:616px;margin:0 auto;
-    background:#14532d;border:1px solid #4ade80;color:#fff;
-    padding:15px 16px;border-radius:14px;text-align:center;font-size:15.5px;
-    line-height:1.6;display:none;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.45);
-  }
+  .item{background:rgba(0,0,0,.24);border:1.5px solid rgba(255,255,255,.14);border-radius:17px;padding:16px;margin:12px 0}
+  .item h3{margin:0 0 5px;font-size:19px;line-height:1.5}
+  .chips{display:flex;gap:7px;flex-wrap:wrap;margin:7px 0}
+  .chip{font-size:14px;padding:4px 12px;border-radius:999px;background:rgba(74,222,128,.15);
+    border:1px solid rgba(74,222,128,.45);color:#bbf7d0}
+  .chip.gold{background:rgba(245,192,78,.14);border-color:rgba(245,192,78,.5);color:#fde68a}
+  .item .bn{font-size:17px;line-height:1.85;margin:8px 0;white-space:pre-wrap;word-break:break-word}
+  .item .ref{color:#cdeeda;font-size:15px;margin:5px 0}
+  .item .meta{color:#9fc7ab;font-size:14px;margin:5px 0}
+  .item .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .item .actions .wide{grid-column:1/-1}
+  .empty{color:#cdeeda;font-size:16.5px;line-height:1.8;padding:16px 2px;text-align:center}
+  .note{font-size:15.5px;color:#cdeeda;line-height:1.85}
+  .note code,code.key{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.2);border-radius:7px;
+    padding:1px 7px;font-size:14.5px;color:#fde68a;font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;display:inline-block}
+  .count{color:#f5c04e;font-weight:700;font-size:18px}
+  #toast{position:fixed;left:12px;right:12px;bottom:14px;max-width:636px;margin:0 auto;
+    background:#14532d;border:2px solid #4ade80;color:#fff;padding:16px;border-radius:16px;
+    text-align:center;font-size:17px;line-height:1.65;display:none;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.5)}
   #toast.err{background:#7f1d1d;border-color:#f87171}
   .passwrap{position:relative}
-  .passwrap button{
-    position:absolute;right:6px;top:50%;transform:translateY(-50%);
-    min-height:42px;padding:6px 12px;font-size:14px;
-    background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#eef7ee;
-  }
-  .passwrap input{padding-right:86px}
+  .passwrap button{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:46px;
+    padding:6px 14px;font-size:15px;background:rgba(255,255,255,.12);
+    border:1px solid rgba(255,255,255,.3);color:#f2f8f2}
+  .passwrap input{padding-right:92px}
   [hidden]{display:none !important}
-  .statgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
-  .stat{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.11);border-radius:15px;padding:16px;text-align:center}
-  .stat .big{font-size:32px;font-weight:700;color:#f5c04e;line-height:1.2}
-  .stat .lbl{color:#bfe3c8;font-size:14px;margin-top:4px;line-height:1.5}
-  .pinrow{display:flex;align-items:center;gap:10px;margin-top:16px;background:rgba(245,192,78,.1);border:1px solid rgba(245,192,78,.4);border-radius:12px;padding:12px 14px}
-  .pinrow input{width:24px;height:24px;accent-color:#f5c04e}
-  .pinrow span{font-size:15.5px}
+  .statgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:12px 0}
+  .stat{background:rgba(0,0,0,.24);border:1.5px solid rgba(255,255,255,.14);border-radius:17px;padding:18px 10px;text-align:center}
+  .stat .big{font-size:38px;font-weight:700;color:#f5c04e;line-height:1.2}
+  .stat .lbl{color:#cdeeda;font-size:15.5px;margin-top:5px;line-height:1.6}
+  .pinrow{display:flex;align-items:center;gap:12px;margin-top:18px;background:rgba(245,192,78,.11);
+    border:1.5px solid rgba(245,192,78,.5);border-radius:14px;padding:14px 16px}
+  .pinrow input{width:27px;height:27px;accent-color:#f5c04e}
+  .pinrow span{font-size:17px}
   .item .actions.one{grid-template-columns:1fr}
-  .tabgroup{color:#f5c04e;font-size:16px;font-weight:700;margin:20px 0 2px}
-  .tabrow{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.11);
-    border-radius:15px;padding:13px;margin:10px 0}
-  .tabrow.hiddenrow{opacity:.55;border-color:#b91c1c}
-  .tabrow .where{color:#8fb89c;font-size:12.5px;margin:2px 0 8px;line-height:1.6}
-  .tabrow .fields{display:grid;grid-template-columns:74px 1fr;gap:9px}
+  .tabgroup{color:#f5c04e;font-size:19px;font-weight:700;margin:22px 0 2px}
+  .tabrow{background:rgba(0,0,0,.24);border:1.5px solid rgba(255,255,255,.14);border-radius:17px;padding:15px;margin:11px 0}
+  .tabrow.hiddenrow{opacity:.55;border-color:#ef4444}
+  .tabrow .where{color:#9fc7ab;font-size:14px;margin:2px 0 9px;line-height:1.65}
+  .tabrow .fields{display:grid;grid-template-columns:80px 1fr;gap:10px}
   .tabrow .fields input{margin:0;text-align:center}
   .tabrow .fields input.nm{text-align:left}
-  .tabrow .rowbtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
-  .tabrow .rowbtns button{min-height:46px;padding:8px 6px;font-size:14px}
-  .emojipick{display:none;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .tabrow .rowbtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-top:11px}
+  .tabrow .rowbtns button{min-height:52px;padding:9px 6px;font-size:15.5px}
+  .emojipick{display:none;flex-wrap:wrap;gap:7px;margin-top:11px}
   .emojipick.open{display:flex}
-  .emojipick button{font-size:21px;min-height:44px;min-width:44px;padding:5px;
-    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);color:#fff}
-  .emojigroup{width:100%;color:#f5c04e;font-size:13.5px;font-weight:700;margin:8px 0 1px}
-  .warnbox{background:rgba(245,192,78,.12);border:1px solid #f5c04e;color:#fde68a;
-    border-radius:12px;padding:11px 13px;font-size:14px;line-height:1.7;margin-top:10px}
+  .emojipick button{font-size:23px;min-height:48px;min-width:48px;padding:5px;
+    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:#fff}
+  .emojigroup{width:100%;color:#f5c04e;font-size:15px;font-weight:700;margin:9px 0 1px}
+  .warnbox{background:rgba(245,192,78,.13);border:1.5px solid #f5c04e;color:#fde68a;
+    border-radius:14px;padding:12px 14px;font-size:15.5px;line-height:1.8;margin-top:11px}
+
+  /* compact: kom scroll, lekha boro-i thakbe */
+  body{padding:0 10px 84px}
+  header{padding:16px 4px 6px}
+  header h1{font-size:25px}
+  header p{font-size:15px;margin-top:4px}
+  .userbar{margin-top:10px;padding:8px 10px}
+  nav.tabs{gap:8px;margin:6px 0 4px;position:sticky;top:0;z-index:40;
+    background:linear-gradient(180deg,#0b2e23 88%,rgba(11,46,35,0));padding:8px 0 12px}
+  .navgroup{font-size:16.5px;margin:8px 2px 0}
+  nav.tabs button{min-height:0;padding:10px 12px;border-radius:14px}
+  nav.tabs button .t{font-size:17px}
+  nav.tabs button .d{font-size:13.5px;margin-top:1px;line-height:1.45}
+  .card{padding:16px 15px;margin:10px 0;border-radius:18px}
+  .card h2{font-size:21.5px;margin-bottom:5px}
+  .card .sub{font-size:15.5px;line-height:1.7}
+  label{margin:13px 0 6px;font-size:16.5px}
+  input,textarea,select{padding:13px 14px}
+  textarea{min-height:72px}
+  button{min-height:52px;padding:11px 14px}
+  .btn-main{margin-top:16px}
+  .item{padding:13px;margin:10px 0}
+  .stat{padding:13px 8px}
+  .stat .big{font-size:33px}
+  .tabrow{padding:12px;margin:9px 0}
+  details.fold{margin-top:12px;background:rgba(255,255,255,.05);
+    border:1.5px dashed rgba(245,192,78,.55);border-radius:14px;padding:4px 13px}
+  details.fold summary{cursor:pointer;font-size:17px;font-weight:700;color:#f5c04e;
+    padding:11px 0;list-style:none}
+  details.fold summary::-webkit-details-marker{display:none}
+  details.fold summary::after{content:'  ▸ চাপ দিলে খুলবে';font-size:13.5px;color:#bfe3c8;font-weight:400}
+  details.fold[open] summary::after{content:'  ▾ বন্ধ করতে আবার চাপ দাও'}
+  details.fold .card{margin:6px 0 12px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>🛠️ সহজ দ্বীন শিক্ষা — Admin Site</h1>
-    <p>এটা সম্পূর্ণ আলাদা সাইট। এখানে লিখে Publish করলেই লেখা সবার অ্যাপে পৌঁছে যাবে।</p>
+    <h1>🛠️ সহজ দ্বীন শিক্ষা — আমার Admin</h1>
+    <p>এখান থেকে অ্যাপ চালাও। লেখা পাঠালেই সবার অ্যাপে পৌঁছে যাবে।</p>
     <div class="userbar" id="userBar" hidden>
       <span class="email" id="userEmail"></span>
-      <button type="button" class="btn-ghost btn-small" id="logoutBtn">🚪 Logout</button>
+      <button type="button" class="btn-ghost btn-small" id="logoutBtn">🚪 বের হয়ে যাও</button>
     </div>
   </header>
 
   <!-- ============ LOGIN ============ -->
   <section id="loginView">
     <div class="card">
-      <h2>🔐 Admin Login</h2>
-      <p class="sub">Login ছাড়া এখানে কিছু দেখা বা লেখা যাবে না। শুধু তোমার নিজের admin account দিয়ে ঢোকো।</p>
+      <h2>🔐 ভিতরে ঢোকো</h2>
+      <p class="sub">শুধু তুমিই ঢুকতে পারবে। তোমার Email আর গোপন নম্বর দাও।</p>
       <form id="loginForm">
-        <label for="loginEmail">Email</label>
+        <label for="loginEmail">📧 তোমার Email</label>
         <input id="loginEmail" type="email" autocomplete="username" placeholder="তোমার admin email" required>
-        <label for="loginPassword">Password</label>
+        <label for="loginPassword">🔑 গোপন নম্বর (Password)</label>
         <div class="passwrap">
-          <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password লেখো" required>
+          <input id="loginPassword" type="password" autocomplete="current-password" placeholder="গোপন নম্বর লেখো" required>
           <button type="button" id="togglePass">দেখো</button>
         </div>
-        <button type="submit" class="btn-main" id="loginBtn">Login করো</button>
+        <button type="submit" class="btn-main" id="loginBtn">🔓 ঢোকো</button>
       </form>
-      <p class="note" style="margin-top:14px">
+      <details class="fold"><summary>❓ ঢুকতে পারছ না?</summary>
+      <p class="note" style="margin-top:6px">
         Account এখনো বানানো না থাকলে: Supabase Dashboard → <b>Authentication → Users → Add user</b>
         দিয়ে নিজের email ও password বানিয়ে নাও। তারপর এখানে সেই email/password দিয়ে login করো।
         Password কারো সঙ্গে share করো না।
-      </p>
+      </p></details>
     </div>
   </section>
 
   <!-- ============ APP (login-এর পর) ============ -->
   <main id="appView" hidden>
     <nav class="tabs">
-      <button type="button" data-tab="write" class="on">✍️ লেখা যোগ করো</button>
-      <button type="button" data-tab="list">📋 প্রকাশিত লেখা</button>
-      <button type="button" data-tab="backup">🗑️ Backup folder</button>
-      <button type="button" data-tab="hide">🚫 Built-in Remove</button>
-      <button type="button" data-tab="dashboard">📊 Dashboard</button>
-      <button type="button" data-tab="messages">✉️ Message box</button>
-      <button type="button" data-tab="tabnames">🏷️ Tab-er nam</button>
+      <div class="navgroup">📝 লেখা নিয়ে কাজ</div>
+      <button type="button" data-tab="write" class="on"><span class="t">✍️ নতুন লেখা দাও</span><span class="d">নতুন দোয়া/হাদিস লিখে অ্যাপে পাঠাও</span></button>
+      <button type="button" data-tab="list"><span class="t">📋 আমার লেখা</span><span class="d">আগে দেওয়া লেখা দেখো, বদলাও, সাজাও</span></button>
+      <button type="button" data-tab="hide"><span class="t">🚫 অ্যাপের লেখা সরাও</span><span class="d">অ্যাপের দোয়া/হাদিস লুকিয়ে রাখো</span></button>
+      <button type="button" data-tab="backup"><span class="t">🗑️ সরানো লেখা</span><span class="d">সরানো লেখা ফিরিয়ে আনো বা মুছো</span></button>
+      <div class="navgroup">👥 মানুষ নিয়ে কাজ</div>
+      <button type="button" data-tab="dashboard"><span class="t">📊 হিসাব দেখো</span><span class="d">কে online, কতজন অ্যাপ নামিয়েছে</span></button>
+      <button type="button" data-tab="messages"><span class="t">✉️ মানুষের চিঠি</span><span class="d">মানুষের কথা পড়ো, উত্তর দাও</span></button>
+      <div class="navgroup">⚙️ অ্যাপ সাজানো</div>
+      <button type="button" data-tab="tabnames"><span class="t">🏷️ বাটনের নাম বদলাও</span><span class="d">নাম আর ছবি বদলাও, লুকিয়ে রাখো</span></button>
     </nav>
 
     <!-- ---- লেখা যোগ / edit ---- -->
     <section id="panel-write">
       <div class="card">
-        <h2 id="formTitle">✍️ নতুন লেখা Publish করো</h2>
-        <p class="sub">লেখা হুবহু নিজে যাচাই করে বসাও। Publish করলেই অ্যাপে দেখাবে।</p>
+        <h2 id="formTitle">✍️ নতুন লেখা অ্যাপে দাও</h2>
+        <p class="sub">লেখা ঠিক আছে কিনা নিজে দেখে বসাও। পাঠালেই অ্যাপে দেখাবে।</p>
 
-        <label for="fSection">১) কোন section-এ যাবে?</label>
+        <label for="fSection">১) কোন ভাগে যাবে? (দোয়া / হাদিস / তাসবিহ)</label>
         <select id="fSection"></select>
-        <div class="card" style="margin:12px 0 0;padding:13px">
-          <label for="newSectionName" style="margin-top:0">➕ নতুন section বানাও</label>
-          <input id="newSectionName" type="text" placeholder="নতুন section-এর নাম লেখো">
-          <button type="button" class="btn-green" id="createSectionBtn">➕ Section তৈরি করো</button>
+        <details class="fold"><summary>➕ নতুন ভাগ বানাও</summary>
+        <div class="card" style="margin:6px 0 12px;padding:13px">
+          <label for="newSectionName" style="margin-top:0">নতুন ভাগের নাম</label>
+          <input id="newSectionName" type="text" placeholder="নতুন ভাগের নাম লেখো">
+          <button type="button" class="btn-green" id="createSectionBtn">➕ ভাগ তৈরি করো</button>
           <div id="customSectionBox"></div>
-          <p class="note">নতুন section-এ লেখা Publish করা যাবে। অ্যাপে নতুন section আলাদা জায়গায় দেখাতে অ্যাপের পরের version লাগবে।</p>
-        </div>
+          <p class="note">নতুন ভাগে লেখা দেওয়া যাবে। অ্যাপে আলাদা জায়গায় দেখাতে অ্যাপের পরের version লাগবে।</p>
+        </div></details>
 
         <div id="duaCatWrap">
           <label for="fDuaCategory">২) দোয়ার বিভাগ (অ্যাপের একই বিভাগ, একই order)</label>
           <select id="fDuaCategory"></select>
         </div>
-        <div class="card" style="margin:12px 0 0;padding:13px">
-          <label for="newCatName" style="margin-top:0">➕ নতুন বিভাগ / folder বানাও</label>
+        <details class="fold"><summary>➕ নতুন বিভাগ বানাও</summary>
+        <div class="card" style="margin:6px 0 12px;padding:13px">
+          <label for="newCatName" style="margin-top:0">নতুন বিভাগের নাম</label>
           <input id="newCatName" type="text" placeholder="নতুন বিভাগের নাম লেখো">
           <button type="button" class="btn-green" id="createCatBtn">➕ বিভাগ তৈরি করো</button>
           <div id="customCatBox"></div>
-          <p class="note">নতুন বিভাগে লেখা Publish করা যাবে। অ্যাপে আলাদা folder হিসেবে দেখাতে অ্যাপের পরের version লাগবে; ততদিন লেখা “আমার যোগ করা”-তে দেখাবে।</p>
-        </div>
+          <p class="note">নতুন বিভাগে লেখা দেওয়া যাবে। অ্যাপে আলাদা folder হিসেবে দেখাতে অ্যাপের পরের version লাগবে; ততদিন লেখা “আমার যোগ করা”-তে দেখাবে।</p>
+        </div></details>
         <div id="otherCatWrap" hidden>
-          <label for="fOtherCategory">২) বিভাগ (ঐচ্ছিক — যেমন কিতাবের নাম)</label>
+          <label for="fOtherCategory">২) বিভাগ (না লিখলেও চলবে — যেমন কিতাবের নাম)</label>
           <input id="fOtherCategory" type="text" placeholder="না লিখলেও চলবে">
         </div>
 
@@ -239,7 +243,7 @@
         <label for="fArabic">৪) আরবি লেখা (জের-জবর-পেশসহ)</label>
         <textarea id="fArabic" class="ar" dir="rtl" placeholder="আরবি লেখা এখানে"></textarea>
 
-        <label for="fPron">৫) বাংলা উচ্চারণ (ঐচ্ছিক)</label>
+        <label for="fPron">৫) বাংলা উচ্চারণ (না লিখলেও চলবে)</label>
         <textarea id="fPron" class="pron" placeholder="বাংলা উচ্চারণ এখানে — খালি রাখলে app আরবি থেকে নিজে বানিয়ে দেখাবে"></textarea>
         <p class="note">খালি রাখলে app আরবি লেখার জের-জবর-পেশ থেকে নিজে উচ্চারণ বানিয়ে দেখাবে। নিজে লিখে দিলে হুবহু সেটাই দেখাবে।</p>
 
@@ -249,30 +253,30 @@
         <label for="fReference">৭) রেফারেন্স</label>
         <input id="fReference" type="text" placeholder="কিতাবের নাম ও নম্বর">
 
-        <label class="pinrow"><input type="checkbox" id="fPin"><span>📌 বিভাগের একদম <b>top</b>-এ রাখো</span></label>
+        <label class="pinrow"><input type="checkbox" id="fPin"><span>📌 বিভাগের একদম <b>সবার উপরে</b> রাখো</span></label>
 
         <div class="preview" id="livePreview">
-          <h4>👁️ অ্যাপে যেমন দেখাবে (live preview)</h4>
+          <h4>👁️ অ্যাপে ঠিক এমন দেখাবে — আগে দেখে নাও</h4>
           <div class="ptitle" id="pvTitle"></div>
           <div class="ar" id="pvArabic" dir="rtl"></div>
           <div class="pronband" id="pvPronWrap"><span class="plabel">উচ্চারণ (সাহায্য — মূল আরবিই আসল)</span><span id="pvPron"></span></div>
           <div class="bn" id="pvBangla"></div>
           <div class="ref" id="pvReference"></div>
         </div>
-        <button type="button" class="btn-main" id="publishBtn">⬆ Publish করো — অ্যাপে upload হবে</button>
-        <button type="button" class="btn-ghost" id="cancelEditBtn" hidden style="width:100%;margin-top:10px">✖ Edit বাতিল করো</button>
+        <button type="button" class="btn-main" id="publishBtn">⬆ অ্যাপে পাঠাও — সবার ফোনে যাবে</button>
+        <button type="button" class="btn-ghost" id="cancelEditBtn" hidden style="width:100%;margin-top:10px">✖ বদলানো বাতিল করো</button>
       </div>
     </section>
 
     <!-- ---- প্রকাশিত লেখা ---- -->
     <section id="panel-list" hidden>
       <div class="card">
-        <h2>📋 প্রকাশিত লেখা</h2>
-        <p class="sub">Section ও বিভাগ বেছে দেখো। ⬆ ⬇ দিয়ে অ্যাপে দেখানোর ক্রম বদলানো যাবে
-          (দোয়ার ক্ষেত্রে আগে নির্দিষ্ট বিভাগ বাছাই করো)। Remove করলে লেখা Backup folder-এ যাবে, একেবারে মুছবে না।</p>
+        <h2>📋 আমার দেওয়া লেখা</h2>
+        <p class="sub">ভাগ আর বিভাগ বেছে লেখা দেখো। ⬆ ⬇ চাপলে লেখা উপরে-নিচে যাবে
+          (দোয়ার বেলায় আগে একটা বিভাগ বেছে নাও)। সরিয়ে রাখলে লেখা “সরানো লেখা”-তে যাবে, একেবারে মুছবে না।</p>
         <div class="row2">
           <div>
-            <label for="listSection">Section</label>
+            <label for="listSection">কোন ভাগ</label>
             <select id="listSection"></select>
           </div>
           <div>
@@ -280,7 +284,7 @@
             <select id="listCategory"></select>
           </div>
         </div>
-        <button type="button" class="btn-ghost" id="refreshListBtn" style="width:100%;margin-top:14px">🔄 নতুন করে load করো</button>
+        <button type="button" class="btn-ghost" id="refreshListBtn" style="width:100%;margin-top:14px">🔄 আবার দেখাও</button>
         <p class="sub" style="margin-top:12px">মোট দেখাচ্ছে: <span class="count" id="listCount">০</span>টি</p>
         <div id="listBox"></div>
       </div>
@@ -289,16 +293,16 @@
     <!-- ---- Backup folder ---- -->
     <section id="panel-backup" hidden>
       <div class="card">
-        <h2>🗑️ Backup folder</h2>
-        <p class="sub">Remove করা লেখা এখানে থাকে, অ্যাপে দেখায় না।
-          ♻️ Restore করলে আবার অ্যাপে ফিরে যাবে।
-          স্থায়ীভাবে মুছলে আর কখনো ফেরত আনা যাবে না।</p>
-        <button type="button" class="btn-ghost" id="refreshBackupBtn" style="width:100%">🔄 নতুন করে load করো</button>
-        <p class="sub" style="margin-top:12px">Backup-এ আছে: <span class="count" id="backupCount">০</span>টি</p>
+        <h2>🗑️ সরানো লেখা</h2>
+        <p class="sub">সরিয়ে রাখা লেখা এখানে থাকে, অ্যাপে দেখায় না।
+          ♻️ ফিরিয়ে আনলে আবার অ্যাপে যাবে।
+          একেবারে মুছে ফেললে আর কখনো ফেরত আনা যাবে না।</p>
+        <button type="button" class="btn-ghost" id="refreshBackupBtn" style="width:100%">🔄 আবার দেখাও</button>
+        <p class="sub" style="margin-top:12px">সরানো আছে: <span class="count" id="backupCount">০</span>টি</p>
         <div id="backupBox"></div>
-        <h2 style="margin-top:22px">🚫 Remove করা built-in লেখা</h2>
-        <p class="sub">সহি দোয়া / হাদিস থেকে Remove করা item এখানে থাকে। ♻️ Restore করলে আবার অ্যাপে দেখাবে।</p>
-        <p class="sub">Remove করা আছে: <span class="count" id="backupHiddenCount">০</span>টি</p>
+        <h2 style="margin-top:22px">🚫 সরানো অ্যাপের লেখা</h2>
+        <p class="sub">সহি দোয়া / হাদিস থেকে সরানো লেখা এখানে থাকে। ♻️ ফিরিয়ে আনলে আবার অ্যাপে দেখাবে।</p>
+        <p class="sub">সরানো আছে: <span class="count" id="backupHiddenCount">০</span>টি</p>
         <div id="backupHiddenBox"></div>
       </div>
     </section>
@@ -306,9 +310,9 @@
     <!-- ---- Built-in Remove ---- -->
     <section id="panel-hide" hidden>
       <div class="card">
-        <h2>🚫 Built-in লেখা সরাসরি Remove করো</h2>
-        <p class="sub">কুরআন বাদে অ্যাপের ভিতরে থাকা সহি দোয়া ও হাদিস এখান থেকে সরাসরি Remove করা যাবে।
-          Remove চাপলেই item সবার অ্যাপ থেকে সরে <b>Backup folder</b>-এ যাবে, সেখান থেকে restore করা যাবে।
+        <h2>🚫 অ্যাপের লেখা সরাও</h2>
+        <p class="sub">কুরআন বাদে অ্যাপের ভিতরের সহি দোয়া ও হাদিস এখান থেকে সরানো যাবে।
+          সরালেই লেখা সবার অ্যাপ থেকে সরে <b>“সরানো লেখা”</b>-তে যাবে, সেখান থেকে ফিরিয়ে আনা যাবে।
           সকাল-সন্ধ্যা তাসবিহর দোয়াগুলো সহি দোয়ার “সকাল - সন্ধ্যা” বিভাগেই আছে।</p>
         <div class="row2">
           <button type="button" class="btn-ghost" id="rmModeDua">🤲 সহি দোয়া (৪২১)</button>
@@ -325,9 +329,9 @@
         <div id="rmHadithWrap" hidden>
           <label for="rmBook">কিতাব</label>
           <select id="rmBook"></select>
-          <label for="rmChapter">খন্ড (পুরো খন্ড Remove করা যাবে)</label>
+          <label for="rmChapter">খন্ড (পুরো খন্ড একসাথে সরানো যাবে)</label>
           <select id="rmChapter"></select>
-          <button type="button" class="btn-danger" id="rmChapterBtn" style="width:100%;margin-top:12px">🚫 এই পুরো খন্ড Remove করো</button>
+          <button type="button" class="btn-danger" id="rmChapterBtn" style="width:100%;margin-top:12px">🚫 এই পুরো খন্ড সরিয়ে রাখো</button>
           <label for="rmHadithSearch">হাদিস খোঁজো (নম্বর / বাংলা লেখা)</label>
           <input id="rmHadithSearch" type="text" placeholder="যেমন: 45 অথবা নামাজ">
           <p class="sub" style="margin-top:12px">দেখাচ্ছে: <span class="count" id="rmHadithCount">০</span>টি (একবারে সর্বোচ্চ ১০০টি — খুঁজে ছোট করো)</p>
@@ -339,46 +343,46 @@
     <!-- ---- Dashboard ---- -->
     <section id="panel-dashboard" hidden>
       <div class="card">
-        <h2>📊 Dashboard</h2>
-        <p class="sub" id="dashNote">User ও download-এর হিসাব এখানে দেখা যাবে।</p>
+        <h2>📊 হিসাব দেখো</h2>
+        <p class="sub" id="dashNote">কতজন অ্যাপ চালায় আর কতজন নামিয়েছে, এখানে দেখো।</p>
         <div class="statgrid">
-          <div class="stat"><div class="big" id="statOnline">—</div><div class="lbl">🟢 এখন online<br>(শেষ ৩ মিনিট)</div></div>
-          <div class="stat"><div class="big" id="statUsers">—</div><div class="lbl">👥 মোট user<br>(অ্যাপ চালিয়েছে)</div></div>
-          <div class="stat"><div class="big" id="statDownloads">—</div><div class="lbl">⬇️ APK download<br>(এই link থেকে)</div></div>
-          <div class="stat"><div class="big" id="statPublished">—</div><div class="lbl">✍️ প্রকাশিত লেখা<br>(তোমার যোগ করা)</div></div>
+          <div class="stat"><div class="big" id="statOnline">—</div><div class="lbl">🟢 এখন অ্যাপ খোলা<br>(শেষ ৩ মিনিট)</div></div>
+          <div class="stat"><div class="big" id="statUsers">—</div><div class="lbl">👥 মোট মানুষ<br>(অ্যাপ চালিয়েছে)</div></div>
+          <div class="stat"><div class="big" id="statDownloads">—</div><div class="lbl">⬇️ অ্যাপ নামিয়েছে<br>(এই link থেকে)</div></div>
+          <div class="stat"><div class="big" id="statPublished">—</div><div class="lbl">✍️ আমার লেখা<br>(তুমি যোগ করেছ)</div></div>
         </div>
-        <button type="button" class="btn-ghost" id="refreshDashBtn" style="width:100%">🔄 নতুন করে হিসাব load করো</button>
+        <button type="button" class="btn-ghost" id="refreshDashBtn" style="width:100%">🔄 হিসাব আবার দেখাও</button>
       </div>
       <div class="card">
-        <h2>🟢 কে online আছে, কোথা থেকে</h2>
-        <p class="sub">শেষ ৩ মিনিটে অ্যাপ খোলা ছিল এমন user-এর list। দেশ/শহর internet-এর
+        <h2>🟢 এখন কে অ্যাপ খুলেছে, কোথা থেকে</h2>
+        <p class="sub">শেষ ৩ মিনিটে অ্যাপ খোলা ছিল এমন মানুষের list। দেশ/শহর internet-এর
           ঠিকানা থেকে আনুমানিক; জেলা/উপজেলা অ্যাপে বেছে নেওয়া জায়গা থেকে।
           নাম, phone নম্বর বা exact বাড়ি এখানে আসে না।</p>
         <div id="onlineSummary"><div class="empty">Load হচ্ছে…</div></div>
         <div id="onlineList" style="margin-top:10px"></div>
       </div>
       <div class="card">
-        <h2>⬇️ APK download link</h2>
-        <p class="sub">APK file-এর আসল link (যেখানে APK রাখা আছে) এখানে বসিয়ে Save করো।
-          তারপর নিচের গোনা link-টা সবাইকে দাও — কেউ ওই link-এ click করলেই download গুনে
-          আসল APK-তে পাঠিয়ে দেবে, হিসাব Dashboard-এ দেখাবে।</p>
-        <label for="apkUrl">APK-এর আসল link</label>
+        <h2>⬇️ অ্যাপ নামানোর link</h2>
+        <p class="sub">অ্যাপের আসল link এখানে বসিয়ে রেখে দাও।
+          তারপর নিচের গোনা link-টা সবাইকে দাও — কেউ চাপলেই গুনে
+          আসল অ্যাপে পাঠিয়ে দেবে, হিসাব উপরে দেখাবে।</p>
+        <label for="apkUrl">অ্যাপের আসল link</label>
         <input id="apkUrl" type="url" placeholder="https://…/app-release.apk">
-        <button type="button" class="btn-green" id="saveApkBtn">💾 Save করো</button>
-        <label for="dlLink">সবাইকে দেওয়ার download link (গোনা হবে)</label>
+        <button type="button" class="btn-green" id="saveApkBtn">💾 রেখে দাও</button>
+        <label for="dlLink">সবাইকে দেওয়ার link (কতজন নামাল গোনা হবে)</label>
         <input id="dlLink" type="text" readonly>
-        <button type="button" class="btn-ghost" id="copyDlBtn" style="width:100%;margin-top:10px">📋 Link copy করো</button>
+        <button type="button" class="btn-ghost" id="copyDlBtn" style="width:100%;margin-top:10px">📋 link কপি করো</button>
       </div>
     </section>
     <!-- ---- Message box ("আমাদের লিখো") ---- -->
     <section id="panel-messages" hidden>
       <div class="card">
-        <h2>✉️ Message box</h2>
-        <p class="sub">অ্যাপের “আমাদের লিখো” থেকে user-দের পাঠানো কথা এখানে আসবে।
-          উত্তর লিখে পাঠালে উত্তরটা শুধু ওই user-এর ফোনেই, তার message-এর নিচে দেখাবে।
+        <h2>✉️ মানুষের চিঠি</h2>
+        <p class="sub">অ্যাপের “আমাদের লিখো” থেকে মানুষের পাঠানো কথা এখানে আসবে।
+          উত্তর লিখে পাঠালে উত্তরটা শুধু ওই মানুষের ফোনেই, তার কথার নিচে দেখাবে।
           উত্তর না দেওয়াগুলো সবার উপরে থাকবে।</p>
-        <button type="button" class="btn-ghost" id="refreshMsgBtn" style="width:100%">🔄 নতুন message আছে কিনা দেখো</button>
-        <p class="sub" style="margin-top:12px">মোট message: <span class="count" id="msgCount">০</span>টি ·
+        <button type="button" class="btn-ghost" id="refreshMsgBtn" style="width:100%">🔄 নতুন চিঠি এসেছে কিনা দেখো</button>
+        <p class="sub" style="margin-top:12px">মোট চিঠি: <span class="count" id="msgCount">০</span>টি ·
           উত্তর বাকি: <span class="count" id="msgPendingCount">০</span>টি</p>
         <div id="msgBox"><div class="empty">Load হচ্ছে…</div></div>
       </div>
@@ -387,21 +391,21 @@
     <!-- ---- Tab / dropdown-এর নাম, icon, লুকানো ---- -->
     <section id="panel-tabnames" hidden>
       <div class="card">
-        <h2>🏷️ Tab-er nam</h2>
-        <p class="sub">অ্যাপের সব tab আর শোনার dropdown-এর নাম এখান থেকে বদলানো যাবে।
-          Icon বেছে নাও বা নিজে emoji লেখো, নাম লেখো, তারপর <b>Save</b> করো —
-          অ্যাপ খুললেই নতুন icon+নাম দেখাবে। <b>Remove (লুকাও)</b> করলে ওই
-          tab/dropdown item অ্যাপে দেখাবে না; <b>ফিরিয়ে আনো / Reset</b> দিলে আবার আসবে।</p>
+        <h2>🏷️ বাটনের নাম বদলাও</h2>
+        <p class="sub">অ্যাপের সব বাটনের নাম আর ছবি এখান থেকে বদলানো যাবে।
+          ছবি বেছে নাও, নাম লেখো, তারপর <b>রেখে দাও</b> চাপো —
+          অ্যাপ খুললেই নতুন ছবি+নাম দেখাবে। <b>লুকিয়ে রাখো</b> চাপলে ওই
+          বাটন অ্যাপে দেখাবে না; <b>ফিরিয়ে আনো</b> চাপলে আবার আসবে।</p>
         <p class="note">⚠️ এখানে নাম দিলে <b>সব ভাষায় ওই নামই</b> দেখাবে (অনুবাদ হবে না)।
           নাম আগেরটাই রাখলে বা খালি রাখলে আগের নামই থাকবে, ভাষা অনুযায়ী অনুবাদসহ।
           শুধু icon বদলালেও নামের অনুবাদ ঠিক থাকবে।</p>
-        <button type="button" class="btn-green saveTabLabelsBtn">💾 সব Save করো</button>
+        <button type="button" class="btn-green saveTabLabelsBtn">💾 সব রেখে দাও</button>
         <div id="tabNameBox"><div class="empty">Load হচ্ছে…</div></div>
-        <button type="button" class="btn-green saveTabLabelsBtn">💾 সব Save করো</button>
+        <button type="button" class="btn-green saveTabLabelsBtn">💾 সব রেখে দাও</button>
         <button type="button" class="btn-danger" id="resetAllTabsBtn"
-          style="width:100%;margin-top:10px">↩️ সব আগের মতো করো (সব Reset)</button>
-        <p class="note">Save করার পর অ্যাপ একবার বন্ধ করে খুললে (internet থাকলে)
-          নতুন নাম/icon/লুকানো দেখাবে। Internet না থাকলে আগের save করা অবস্থাই দেখাবে।</p>
+          style="width:100%;margin-top:10px">↩️ সব আগের মতো করে দাও</button>
+        <p class="note">রেখে দেওয়ার পর অ্যাপ একবার বন্ধ করে খুললে (internet থাকলে)
+          নতুন নাম/ছবি/লুকানো দেখাবে। Internet না থাকলে আগের রাখা অবস্থাই দেখাবে।</p>
       </div>
     </section>
   </main>
@@ -617,7 +621,7 @@ async function doLogin(ev) {
   var password = $('loginPassword').value;
   if (!email || !password) { toast('Email আর password দুটোই লেখো।', true); return; }
   var btn = $('loginBtn');
-  btn.disabled = true; btn.textContent = 'Login হচ্ছে…';
+  btn.disabled = true; btn.textContent = 'ঢুকছি…';
   try {
     var res;
     try {
@@ -641,7 +645,7 @@ async function doLogin(ev) {
   } catch (err) {
     toast(err.message, true);
   } finally {
-    btn.disabled = false; btn.textContent = 'Login করো';
+    btn.disabled = false; btn.textContent = '🔓 ঢোকো';
   }
 }
 
@@ -736,8 +740,8 @@ function clearForm() {
   $('fReference').value = '';
   $('fPin').checked = false;
   editingId = null;
-  $('formTitle').textContent = '✍️ নতুন লেখা Publish করো';
-  $('publishBtn').textContent = '⬆ Publish করো — অ্যাপে upload হবে';
+  $('formTitle').textContent = '✍️ নতুন লেখা অ্যাপে দাও';
+  $('publishBtn').textContent = '⬆ অ্যাপে পাঠাও — সবার ফোনে যাবে';
   $('cancelEditBtn').hidden = true;
   updatePreview();
 }
@@ -810,7 +814,7 @@ function renderCustomCats() {
       return '<div class="item" style="padding:10px 13px"><h3 style="font-size:15.5px">📁 ' +
         esc(c.name) + '</h3><div class="actions one">' +
         '<button type="button" class="btn-danger btn-small" data-cat-del="' + esc(c.id) +
-        '">🗑️ বিভাগ মুছো</button></div></div>';
+        '">🗑️ বিভাগ মুছে ফেলো</button></div></div>';
     }).join('');
 }
 function renderCustomSections() {
@@ -821,7 +825,7 @@ function renderCustomSections() {
       return '<div class="item" style="padding:10px 13px"><h3 style="font-size:15.5px">🗂️ ' +
         esc(c.name) + '</h3><div class="actions one">' +
         '<button type="button" class="btn-danger btn-small" data-sec-del="' + esc(c.id) +
-        '">🗑️ Section মুছো</button></div></div>';
+        '">🗑️ ভাগ মুছে ফেলো</button></div></div>';
     }).join('');
 }
 async function createSection() {
@@ -841,7 +845,7 @@ async function createSection() {
     $('fSection').value = name; onSectionChange();
     toast('🗂️ নতুন section তৈরি হলো: ' + name + ' — এখন এতে লেখা Publish করতে পারো।');
   } catch (err) { toast(err.message, true); }
-  finally { btn.disabled = false; btn.textContent = '➕ Section তৈরি করো'; }
+  finally { btn.disabled = false; btn.textContent = '➕ ভাগ তৈরি করো'; }
 }
 async function deleteSection(id) {
   var c = null;
@@ -908,7 +912,7 @@ async function doPublish() {
   };
   var btn = $('publishBtn');
   busy = true; btn.disabled = true;
-  btn.textContent = editingId ? 'Save হচ্ছে…' : 'Publish হচ্ছে…';
+  btn.textContent = editingId ? 'রাখছি…' : 'Publish হচ্ছে…';
   try {
     if ($('fPin').checked) {
       payload.sort_order = await topSortOrder(payload.section, payload.category, editingId);
@@ -959,8 +963,8 @@ async function doPublish() {
     toast(err.message, true);
   } finally {
     busy = false; btn.disabled = false;
-    if (!editingId) btn.textContent = '⬆ Publish করো — অ্যাপে upload হবে';
-    else btn.textContent = '💾 পরিবর্তন Save করো';
+    if (!editingId) btn.textContent = '⬆ অ্যাপে পাঠাও — সবার ফোনে যাবে';
+    else btn.textContent = '💾 বদলানো লেখা রেখে দাও';
   }
 }
 
@@ -987,8 +991,8 @@ function startEdit(id) {
   $('fPron').value = it.pron || '';
   $('fBangla').value = it.bangla || '';
   $('fReference').value = it.reference || '';
-  $('formTitle').textContent = '✏️ লেখা Edit করো';
-  $('publishBtn').textContent = '💾 পরিবর্তন Save করো';
+  $('formTitle').textContent = '✏️ লেখা বদলাও';
+  $('publishBtn').textContent = '💾 বদলানো লেখা রেখে দাও';
   $('cancelEditBtn').hidden = false;
   updatePreview();
   switchTab('write');
@@ -1068,8 +1072,8 @@ function renderList() {
     var actions =
       '<button type="button" class="btn-ghost btn-small" data-act="up" data-id="' + esc(it.id) + '"' + upDis + '>⬆ উপরে</button>' +
       '<button type="button" class="btn-ghost btn-small" data-act="down" data-id="' + esc(it.id) + '"' + downDis + '>⬇ নিচে</button>' +
-      '<button type="button" class="btn-ghost btn-small" data-act="edit" data-id="' + esc(it.id) + '">✏️ Edit করো</button>' +
-      '<button type="button" class="btn-danger btn-small" data-act="remove" data-id="' + esc(it.id) + '">🗑️ Remove (Backup-এ যাবে)</button>';
+      '<button type="button" class="btn-ghost btn-small" data-act="edit" data-id="' + esc(it.id) + '">✏️ বদলাও</button>' +
+      '<button type="button" class="btn-danger btn-small" data-act="remove" data-id="' + esc(it.id) + '">🗑️ সরিয়ে রাখো</button>';
     return itemCard(it, actions);
   }).join('') + (reorder ? '' :
     '<p class="note" style="margin-top:10px">⬆ ⬇ দিয়ে ক্রম বদলাতে উপরে নির্দিষ্ট section' +
@@ -1140,8 +1144,8 @@ function renderBackup() {
   }
   $('backupBox').innerHTML = backupItems.map(function (it) {
     var actions =
-      '<button type="button" class="btn-ghost btn-small" data-act="restore" data-id="' + esc(it.id) + '">♻️ Restore করো</button>' +
-      '<button type="button" class="btn-danger btn-small" data-act="purge" data-id="' + esc(it.id) + '">❌ স্থায়ীভাবে মুছো</button>';
+      '<button type="button" class="btn-ghost btn-small" data-act="restore" data-id="' + esc(it.id) + '">♻️ ফিরিয়ে আনো</button>' +
+      '<button type="button" class="btn-danger btn-small" data-act="purge" data-id="' + esc(it.id) + '">❌ একেবারে মুছে ফেলো</button>';
     return itemCard(it, actions) ;
   }).join('');
 }
@@ -1227,7 +1231,7 @@ function renderRmDuas() {
       d.cat.map(function (c) { return '<span class="chip gold">' + esc(c) + '</span>'; }).join('') +
       '</div><div class="actions one">' +
       '<button type="button" class="btn-danger btn-small" data-rm-dua="' + d.id +
-      '" data-rm-name="' + esc(d.name) + '">🚫 Remove করো (Backup-এ যাবে)</button></div></div>';
+      '" data-rm-name="' + esc(d.name) + '">🚫 সরিয়ে রাখো</button></div></div>';
   }).join('') + (list.length > 100
     ? '<p class="note">আরও ' + bnNum(list.length - 100) + 'টি আছে — বিভাগ বাছাই বা search করে ছোট করো।</p>' : '');
 }
@@ -1277,7 +1281,7 @@ function renderRmHadith() {
       (h.t ? '<div class="bn">' + esc(h.t) + '…</div>' : '') +
       '<div class="actions one">' +
       '<button type="button" class="btn-danger btn-small" data-rm-hadith="' + h.n +
-      '">🚫 Remove করো (Backup-এ যাবে)</button></div></div>';
+      '">🚫 সরিয়ে রাখো</button></div></div>';
   }).join('') + (list.length > 100
     ? '<p class="note">আরও ' + bnNum(list.length - 100) + 'টি আছে — খন্ড বাছাই বা search করে ছোট করো।</p>' : '');
 }
@@ -1308,7 +1312,7 @@ async function removeChapter() {
   if (!confirm(b.title + '-এর “' + name + '” খন্ডের ' + bnNum(keys.length) +
                'টি হাদিস Remove করবে?\nসব Backup folder-এ থাকবে, restore করা যাবে।')) return;
   var btn = $('rmChapterBtn');
-  btn.disabled = true; btn.textContent = 'Remove হচ্ছে…';
+  btn.disabled = true; btn.textContent = 'সরাচ্ছি…';
   try {
     for (var i = 0; i < keys.length; i += 200) {
       var chunk = keys.slice(i, i + 200).map(function (n) {
@@ -1321,7 +1325,7 @@ async function removeChapter() {
     renderRmHadith();
     toast('🚫 পুরো খন্ড Remove হলো (' + bnNum(keys.length) + ' হাদিস) — Backup folder-এ আছে।');
   } catch (err) { toast(err.message, true); }
-  finally { btn.disabled = false; btn.textContent = '🚫 এই পুরো খন্ড Remove করো'; }
+  finally { btn.disabled = false; btn.textContent = '🚫 এই পুরো খন্ড সরিয়ে রাখো'; }
 }
 /* Backup folder-এ Remove করা built-in + restore */
 function renderBackupHidden() {
@@ -1337,7 +1341,7 @@ function renderBackupHidden() {
       '<div class="meta"><code class="key">' + esc(h.item_key) + '</code>' +
       (h.created_at ? ' · Remove: ' + esc(fmtDate(h.created_at)) : '') + '</div>' +
       '<div class="actions one"><button type="button" class="btn-ghost btn-small" ' +
-      'data-act="restore-builtin" data-id="' + esc(h.id) + '">♻️ Restore করো — আবার অ্যাপে দেখাবে</button></div></div>';
+      'data-act="restore-builtin" data-id="' + esc(h.id) + '">♻️ ফিরিয়ে আনো — আবার অ্যাপে দেখাবে</button></div></div>';
   }).join('') + (hiddenItems.length > 200
     ? '<p class="note">আরও ' + bnNum(hiddenItems.length - 200) + 'টি Remove করা আছে।</p>' : '');
 }
@@ -1553,7 +1557,7 @@ async function saveApkUrl() {
   var url = $('apkUrl').value.trim();
   if (!/^https?:\/\/.+/i.test(url)) { toast('আগে APK-এর সঠিক link বসাও।', true); return; }
   var btn = $('saveApkBtn');
-  btn.disabled = true; btn.textContent = 'Save হচ্ছে…';
+  btn.disabled = true; btn.textContent = 'রাখছি…';
   try {
     /* upsert: key থাকলে update, না থাকলে insert */
     var res = await fetch(SUPABASE_URL + '/rest/v1/app_settings?on_conflict=key', {
@@ -1570,7 +1574,7 @@ async function saveApkUrl() {
     $('dlLink').value = dlPageLink();
     toast('✅ Save হলো। এখন নিচের download link-টা সবাইকে দাও।');
   } catch (err) { toast(err.message, true); }
-  finally { btn.disabled = false; btn.textContent = '💾 Save করো'; }
+  finally { btn.disabled = false; btn.textContent = '💾 রেখে দাও'; }
 }
 /* ?dl=1 — download গুনে আসল APK-তে পাঠায় (login লাগে না) */
 async function handleDownloadRedirect() {
@@ -1718,11 +1722,11 @@ function renderTabLabels() {
             'কিন্তু নিচে হোম বোতাম থাকবে না। ভেবেচিন্তে লুকাও।</div>'
           : '') +
         '<div class="rowbtns">' +
-          '<button type="button" class="btn-ghost" data-act="pick" data-k="' + d.k + '">😀 Icon বেছে নাও</button>' +
+          '<button type="button" class="btn-ghost" data-act="pick" data-k="' + d.k + '">😀 ছবি বেছে নাও</button>' +
           '<button type="button" class="' + (hidden ? 'btn-green' : 'btn-danger') +
             '" data-act="hide" data-k="' + d.k + '" style="margin-top:0">' +
-            (hidden ? '👁️ ফিরিয়ে আনো' : '🚫 Remove (লুকাও)') + '</button>' +
-          '<button type="button" class="btn-ghost" data-act="reset" data-k="' + d.k + '">↩️ Reset</button>' +
+            (hidden ? '👁️ ফিরিয়ে আনো' : '🚫 লুকিয়ে রাখো') + '</button>' +
+          '<button type="button" class="btn-ghost" data-act="reset" data-k="' + d.k + '">↩️ আগের মতো</button>' +
         '</div>' +
         '<input type="hidden" data-hid="' + d.k + '" value="' + (hidden ? '1' : '') + '">' +
       '</div>';
@@ -1780,14 +1784,14 @@ async function doSaveTabLabels(btn) {
     toast('নিচের ৫টা tab-ই লুকানো যাবে না — অন্তত একটা রাখতেই হবে, নাহলে user কোথাও যেতে পারবে না।', true);
     return;
   }
-  if (btn) { btn.disabled = true; btn.textContent = 'Save হচ্ছে…'; }
+  if (btn) { btn.disabled = true; btn.textContent = 'রাখছি…'; }
   try {
     await saveTabLabels(obj);
     toast('✅ Save হলো। অ্যাপ আবার খুললেই নতুন নাম/icon/লুকানো দেখাবে।');
   } catch (err) { toast(err.message, true); }
   finally {
     document.querySelectorAll('.saveTabLabelsBtn').forEach(function (b) {
-      b.disabled = false; b.textContent = '💾 সব Save করো';
+      b.disabled = false; b.textContent = '💾 সব রেখে দাও';
     });
   }
 }
@@ -1930,7 +1934,7 @@ function bindEvents() {
       var nowHidden = hid.value !== '1';
       hid.value = nowHidden ? '1' : '';
       row.classList.toggle('hiddenrow', nowHidden);
-      b.textContent = nowHidden ? '👁️ ফিরিয়ে আনো' : '🚫 Remove (লুকাও)';
+      b.textContent = nowHidden ? '👁️ ফিরিয়ে আনো' : '🚫 লুকিয়ে রাখো';
       b.className = nowHidden ? 'btn-green' : 'btn-danger';
       b.style.marginTop = '0';
       toast(nowHidden
