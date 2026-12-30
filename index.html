@@ -457,6 +457,12 @@
         <div id="onlineSummary"><div class="empty">Load হচ্ছে…</div></div>
         <div id="onlineList" style="margin-top:10px"></div>
       </div>
+      <div class="card">
+        <h2>⬇️ কে কোথা থেকে নামিয়েছে</h2>
+        <p class="sub">নতুন version-এর অ্যাপ প্রথম খুললেই জায়গাসহ হিসাব জমা হয়। নাম/email আসে না।</p>
+        <div id="dlSummary"><div class="empty">Load হচ্ছে…</div></div>
+        <div id="dlList" style="margin-top:10px"></div>
+      </div>
     </section>
     <!-- ---- APK link + update ---- -->
     <section id="panel-update" hidden>
@@ -1698,6 +1704,7 @@ async function loadDashboard() {
       'Online user-এর data অ্যাপের পরের version থেকে আসবে।'
     : 'Online = শেষ ৩ মিনিটে অ্যাপ খোলা ছিল।';
   loadOnlineList().catch(function () { });
+  loadDownloadsList().catch(function () { });
   try {
     var rows = await api('/rest/v1/app_settings?select=value&key=eq.apk_url');
     if (rows && rows.length) $('apkUrl').value = rows[0].value || '';
@@ -1774,6 +1781,54 @@ async function loadOnlineList() {
     return '<div class="item"><div class="sub" style="margin:0">' +
       bits.join(' · ') + '</div></div>';
   }).join('');
+}
+/* কে কোথা থেকে নামিয়েছে: downloads-এর সাম্প্রতিক row (admin login-এই পড়া যায়) */
+async function loadDownloadsList() {
+  var box = $('dlList'), sum = $('dlSummary');
+  if (!box) return;
+  var rows;
+  try {
+    rows = await api('/rest/v1/downloads?select=*&order=created_at.desc&limit=500');
+  } catch (e) {
+    sum.innerHTML = '<div class="empty">⚠️ Download-এর হিসাব আসছে না — Supabase SQL Editor-এ ' +
+      'নতুন setup.sql আবার Run করো।</div>';
+    box.innerHTML = '';
+    return;
+  }
+  rows = rows || [];
+  if (!rows.length) {
+    sum.innerHTML = '<div class="empty">এখনো কেউ নামায়নি। নতুন version-এর অ্যাপ ' +
+      'কেউ প্রথম খুললেই এখানে জায়গাসহ দেখাবে।</div>';
+    box.innerHTML = '';
+    return;
+  }
+  var lines = ['⬇️ মোট নামিয়েছে: <b>' + bnNum(rows.length) + ' বার</b>' +
+    (rows.length >= 500 ? ' (সাম্প্রতিক ৫০০টা দেখাচ্ছে)' : '')];
+  var byDistrict = countBy(rows, 'district');
+  var byCountry = countBy(rows, 'country');
+  if (byDistrict) lines.push('📍 জেলা অনুযায়ী: ' + esc(byDistrict));
+  if (byCountry) lines.push('🌍 দেশ অনুযায়ী: ' + esc(byCountry));
+  sum.innerHTML = lines.map(function (l) {
+    return '<p class="sub" style="margin:4px 0">' + l + '</p>';
+  }).join('');
+  box.innerHTML = rows.slice(0, 50).map(function (r) {
+    var chosen = [r.upazila, r.district].filter(Boolean).join(', ');
+    var place = [r.city, r.country].filter(Boolean).join(', ');
+    var bits = [];
+    bits.push(r.kind === 'update' ? '🔄 update নিয়েছে'
+      : r.kind === 'install' ? '⬇️ নতুন নামিয়েছে' : '🔗 link থেকে নামিয়েছে');
+    if (chosen) bits.push('📍 ' + esc(chosen));
+    if (place) bits.push('🌍 ' + esc(place));
+    if (r.device_model) bits.push('📱 ' + esc(r.device_model));
+    if (r.android_version) bits.push(esc(r.android_version));
+    if (r.app_version) bits.push('অ্যাপ ' + esc(r.app_version));
+    if (r.language) bits.push('🗣️ ' + esc(r.language));
+    bits.push('🕐 ' + esc(fmtDate(r.created_at)));
+    return '<div class="item"><div class="sub" style="margin:0">' +
+      bits.join(' · ') + '</div></div>';
+  }).join('') + (rows.length > 50
+    ? '<p class="sub" style="margin:8px 0 0">সাম্প্রতিক ৫০টা দেখাচ্ছে, মোট ' +
+      bnNum(rows.length) + 'টা।</p>' : '');
 }
 async function saveApkUrl() {
   var url = $('apkUrl').value.trim();
@@ -1860,11 +1915,19 @@ async function handleDownloadRedirect() {
       return;
     }
     try {
-      await fetch(SUPABASE_URL + '/rest/v1/downloads', {
+      var dlRes = await fetch(SUPABASE_URL + '/rest/v1/downloads', {
         method: 'POST',
         headers: Object.assign({ 'Content-Type': 'application/json' }, headers),
-        body: JSON.stringify({ user_agent: navigator.userAgent.slice(0, 300) })
+        body: JSON.stringify({ user_agent: navigator.userAgent.slice(0, 300), kind: 'link' })
       });
+      if (!dlRes.ok) {
+        /* kind column এখনো তৈরি না হলে (setup.sql Run বাকি) আগের মতোই গোনো */
+        await fetch(SUPABASE_URL + '/rest/v1/downloads', {
+          method: 'POST',
+          headers: Object.assign({ 'Content-Type': 'application/json' }, headers),
+          body: JSON.stringify({ user_agent: navigator.userAgent.slice(0, 300) })
+        });
+      }
     } catch (e) { /* গোনা ব্যর্থ হলেও download আটকাবে না */ }
     location.replace(url);
   } catch (e) {
