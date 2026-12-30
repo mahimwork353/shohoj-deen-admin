@@ -151,6 +151,32 @@
   details.fold summary::after{content:'  ▸ চাপ দিলে খুলবে';font-size:13.5px;color:#bfe3c8;font-weight:400}
   details.fold[open] summary::after{content:'  ▾ বন্ধ করতে আবার চাপ দাও'}
   details.fold .card{margin:6px 0 12px}
+
+  /* compact2: lomba serial noy, chhoto tab sari, ekbare ekta page */
+  header{padding:12px 4px 2px}
+  header h1{font-size:22px}
+  header p{display:none}
+  .userbar{margin-top:8px;padding:6px 10px;border-radius:12px}
+  .userbar .email{font-size:14px}
+  nav.tabs{grid-template-columns:repeat(4,1fr);gap:7px;padding:7px 0 9px}
+  nav.tabs button{text-align:center;padding:8px 3px;min-height:62px;border-radius:13px}
+  nav.tabs button .ic{display:block;font-size:21px;line-height:1.25}
+  nav.tabs button .t{display:block;font-size:14.5px;line-height:1.35}
+  .card{padding:14px 13px;margin:9px 0;border-radius:16px}
+  .card h2{font-size:20px;margin-bottom:3px}
+  .card .sub{font-size:15px;line-height:1.6;margin-bottom:7px}
+  label{margin:11px 0 5px;font-size:16px}
+  input,textarea,select{padding:12px 13px;font-size:17px}
+  .statgrid{grid-template-columns:repeat(4,1fr);gap:7px;margin:9px 0}
+  .stat{padding:10px 3px;border-radius:13px}
+  .stat .big{font-size:26px}
+  .stat .lbl{font-size:13px;line-height:1.45;margin-top:2px}
+  .item{padding:11px 12px;margin:8px 0;border-radius:14px}
+  .tabrow{padding:10px 11px;margin:7px 0;border-radius:14px}
+  .tabrow .where{margin:1px 0 6px}
+  .tabrow .rowbtns button{min-height:46px}
+  .tabgroup{margin:15px 0 1px;font-size:17px}
+  .empty{padding:10px 2px}
 </style>
 </head>
 <body>
@@ -191,16 +217,14 @@
   <!-- ============ APP (login-এর পর) ============ -->
   <main id="appView" hidden>
     <nav class="tabs">
-      <div class="navgroup">📝 লেখা নিয়ে কাজ</div>
-      <button type="button" data-tab="write" class="on"><span class="t">✍️ নতুন লেখা দাও</span><span class="d">নতুন দোয়া/হাদিস লিখে অ্যাপে পাঠাও</span></button>
-      <button type="button" data-tab="list"><span class="t">📋 আমার লেখা</span><span class="d">আগে দেওয়া লেখা দেখো, বদলাও, সাজাও</span></button>
-      <button type="button" data-tab="hide"><span class="t">🚫 অ্যাপের লেখা সরাও</span><span class="d">অ্যাপের দোয়া/হাদিস লুকিয়ে রাখো</span></button>
-      <button type="button" data-tab="backup"><span class="t">🗑️ সরানো লেখা</span><span class="d">সরানো লেখা ফিরিয়ে আনো বা মুছো</span></button>
-      <div class="navgroup">👥 মানুষ নিয়ে কাজ</div>
-      <button type="button" data-tab="dashboard"><span class="t">📊 হিসাব দেখো</span><span class="d">কে online, কতজন অ্যাপ নামিয়েছে</span></button>
-      <button type="button" data-tab="messages"><span class="t">✉️ মানুষের চিঠি</span><span class="d">মানুষের কথা পড়ো, উত্তর দাও</span></button>
-      <div class="navgroup">⚙️ অ্যাপ সাজানো</div>
-      <button type="button" data-tab="tabnames"><span class="t">🏷️ বাটনের নাম বদলাও</span><span class="d">নাম আর ছবি বদলাও, লুকিয়ে রাখো</span></button>
+      <button type="button" data-tab="write" class="on"><span class="ic">✍️</span><span class="t">লেখা দাও</span></button>
+      <button type="button" data-tab="list"><span class="ic">📋</span><span class="t">আমার লেখা</span></button>
+      <button type="button" data-tab="dashboard"><span class="ic">📊</span><span class="t">হিসাব দেখো</span></button>
+      <button type="button" data-tab="messages"><span class="ic">✉️</span><span class="t">মানুষের চিঠি</span></button>
+      <button type="button" data-tab="update"><span class="ic">🔄</span><span class="t">update পাঠাও</span></button>
+      <button type="button" data-tab="tabnames"><span class="ic">🏷️</span><span class="t">বাটনের নাম</span></button>
+      <button type="button" data-tab="hide"><span class="ic">🚫</span><span class="t">লেখা সরাও</span></button>
+      <button type="button" data-tab="backup"><span class="ic">🗑️</span><span class="t">সরানো লেখা</span></button>
     </nav>
 
     <!-- ---- লেখা যোগ / edit ---- -->
@@ -344,28 +368,27 @@
     <section id="panel-dashboard" hidden>
       <div class="card">
         <h2>📊 হিসাব দেখো</h2>
-        <p class="sub" id="dashNote">কতজন অ্যাপ চালায় আর কতজন নামিয়েছে, এখানে দেখো।</p>
+        <p class="sub" id="dashNote">Online = শেষ ৩ মিনিটে অ্যাপ খোলা ছিল।</p>
         <div class="statgrid">
-          <div class="stat"><div class="big" id="statOnline">—</div><div class="lbl">🟢 এখন অ্যাপ খোলা<br>(শেষ ৩ মিনিট)</div></div>
-          <div class="stat"><div class="big" id="statUsers">—</div><div class="lbl">👥 মোট মানুষ<br>(অ্যাপ চালিয়েছে)</div></div>
-          <div class="stat"><div class="big" id="statDownloads">—</div><div class="lbl">⬇️ অ্যাপ নামিয়েছে<br>(এই link থেকে)</div></div>
-          <div class="stat"><div class="big" id="statPublished">—</div><div class="lbl">✍️ আমার লেখা<br>(তুমি যোগ করেছ)</div></div>
+          <div class="stat"><div class="big" id="statOnline">—</div><div class="lbl">🟢 এখন খোলা</div></div>
+          <div class="stat"><div class="big" id="statUsers">—</div><div class="lbl">👥 মোট মানুষ</div></div>
+          <div class="stat"><div class="big" id="statDownloads">—</div><div class="lbl">⬇️ নামিয়েছে</div></div>
+          <div class="stat"><div class="big" id="statPublished">—</div><div class="lbl">✍️ আমার লেখা</div></div>
         </div>
         <button type="button" class="btn-ghost" id="refreshDashBtn" style="width:100%">🔄 হিসাব আবার দেখাও</button>
       </div>
       <div class="card">
         <h2>🟢 এখন কে অ্যাপ খুলেছে, কোথা থেকে</h2>
-        <p class="sub">শেষ ৩ মিনিটে অ্যাপ খোলা ছিল এমন মানুষের list। দেশ/শহর internet-এর
-          ঠিকানা থেকে আনুমানিক; জেলা/উপজেলা অ্যাপে বেছে নেওয়া জায়গা থেকে।
-          নাম, phone নম্বর বা exact বাড়ি এখানে আসে না।</p>
+        <p class="sub">শেষ ৩ মিনিটে যারা অ্যাপ খুলেছে। নাম/phone নম্বর আসে না।</p>
         <div id="onlineSummary"><div class="empty">Load হচ্ছে…</div></div>
         <div id="onlineList" style="margin-top:10px"></div>
       </div>
+    </section>
+    <!-- ---- APK link + update ---- -->
+    <section id="panel-update" hidden>
       <div class="card">
         <h2>⬇️ অ্যাপ নামানোর link</h2>
-        <p class="sub">অ্যাপের আসল link এখানে বসিয়ে রেখে দাও।
-          তারপর নিচের গোনা link-টা সবাইকে দাও — কেউ চাপলেই গুনে
-          আসল অ্যাপে পাঠিয়ে দেবে, হিসাব উপরে দেখাবে।</p>
+        <p class="sub">আসল link বসিয়ে রাখো, নিচের গোনা link-টা সবাইকে দাও।</p>
         <label for="apkUrl">অ্যাপের আসল link</label>
         <input id="apkUrl" type="url" placeholder="https://…/app-release.apk">
         <button type="button" class="btn-green" id="saveApkBtn">💾 রেখে দাও</button>
@@ -375,19 +398,14 @@
       </div>
       <div class="card">
         <h2>🔄 সবার phone-এ update পাঠাও</h2>
-        <p class="sub">নতুন version বের হলে এখানে নম্বর আর link বসিয়ে
-          <b>update পাঠাও</b> চাপ দাও। যাদের phone-এ পুরনো অ্যাপ আছে,
-          অ্যাপ খুললেই উপরে বড় করে দেখাবে “🔄 Version 2” —
-          “download নাও” চাপ দিলেই নতুনটা নামবে, “কী কী বদলেছে”
-          চাপ দিলে change list দেখবে, “পরে” চাপ দিলে আগেরটাই চলবে।</p>
+        <p class="sub">নম্বর আর link বসিয়ে <b>update পাঠাও</b> চাপ দাও।
+          পুরনো অ্যাপে “🔄 Version 2” notice যাবে।</p>
         <label for="updVersion">নতুন version-এর নম্বর</label>
         <input id="updVersion" type="number" inputmode="numeric" min="1" placeholder="যেমন: 15">
-        <p class="sub" style="margin:6px 0 0">শুধু নম্বরটা বসাও। যেমন v20-এর নম্বর <b>15</b>,
-          v18-এর নম্বর ছিল 13। নম্বর আগের চেয়ে বড় হলেই সবার phone-এ update দেখাবে।</p>
+        <p class="sub" style="margin:6px 0 0">যেমন v20-এর নম্বর <b>15</b>, v18-এর ছিল 13।</p>
         <label for="updUrl">update নামানোর link</label>
         <input id="updUrl" type="url" placeholder="https://…/app-release.apk">
-        <p class="sub" style="margin:6px 0 0">নতুন APK-এর link বসাও। খালি রাখলে উপরের
-          “অ্যাপের আসল link”-টাই যাবে।</p>
+        <p class="sub" style="margin:6px 0 0">খালি রাখলে উপরের আসল link-টাই যাবে।</p>
         <label for="updName">version-এর নাম (মানুষ যা দেখবে)</label>
         <input id="updName" type="text" placeholder="যেমন: 2" value="2">
         <p class="sub" style="margin:6px 0 0">অ্যাপের উপরে শুধু বড় করে দেখাবে “🔄 Version 2”।</p>
@@ -399,8 +417,7 @@ Calendar-এ সরকারি ছুটি — কোন তারিখে �
 বাংলা অনুবাদ মানুষের কণ্ঠে
 সব জায়গায় back arrow
 আফাসি পরিষ্কার sound</textarea>
-        <p class="sub" style="margin:6px 0 0">“কী কী বদলেছে” button চাপ দিলে এই list-টা দেখবে।
-          পুরনো অ্যাপেও notice আকারে এই list-টাই যাবে।</p>
+        <p class="sub" style="margin:6px 0 0">এই list About-এ দেখাবে।</p>
         <button type="button" class="btn-green" id="sendUpdateBtn" style="margin-top:14px">🔄 update পাঠাও</button>
         <p class="sub" id="updMsg" style="margin:10px 0 0"></p>
       </div>
@@ -409,9 +426,7 @@ Calendar-এ সরকারি ছুটি — কোন তারিখে �
     <section id="panel-messages" hidden>
       <div class="card">
         <h2>✉️ মানুষের চিঠি</h2>
-        <p class="sub">অ্যাপের “আমাদের লিখো” থেকে মানুষের পাঠানো কথা এখানে আসবে।
-          উত্তর লিখে পাঠালে উত্তরটা শুধু ওই মানুষের ফোনেই, তার কথার নিচে দেখাবে।
-          উত্তর না দেওয়াগুলো সবার উপরে থাকবে।</p>
+        <p class="sub">উত্তর শুধু ওই মানুষের ফোনেই যাবে। উত্তর বাকিগুলো উপরে।</p>
         <button type="button" class="btn-ghost" id="refreshMsgBtn" style="width:100%">🔄 নতুন চিঠি এসেছে কিনা দেখো</button>
         <p class="sub" style="margin-top:12px">মোট চিঠি: <span class="count" id="msgCount">০</span>টি ·
           উত্তর বাকি: <span class="count" id="msgPendingCount">০</span>টি</p>
@@ -423,10 +438,7 @@ Calendar-এ সরকারি ছুটি — কোন তারিখে �
     <section id="panel-tabnames" hidden>
       <div class="card">
         <h2>🏷️ বাটনের নাম বদলাও</h2>
-        <p class="sub">অ্যাপের সব বাটনের নাম আর ছবি এখান থেকে বদলানো যাবে।
-          ছবি বেছে নাও, নাম লেখো, তারপর <b>রেখে দাও</b> চাপো —
-          অ্যাপ খুললেই নতুন ছবি+নাম দেখাবে। <b>লুকিয়ে রাখো</b> চাপলে ওই
-          বাটন অ্যাপে দেখাবে না; <b>ফিরিয়ে আনো</b> চাপলে আবার আসবে।</p>
+        <p class="sub">নাম/ছবি বদলে <b>রেখে দাও</b> চাপো। <b>লুকিয়ে রাখো</b> চাপলে বাটন দেখাবে না।</p>
         <p class="note">⚠️ এখানে নাম দিলে <b>সব ভাষায় ওই নামই</b> দেখাবে (অনুবাদ হবে না)।
           নাম আগেরটাই রাখলে বা খালি রাখলে আগের নামই থাকবে, ভাষা অনুযায়ী অনুবাদসহ।
           শুধু icon বদলালেও নামের অনুবাদ ঠিক থাকবে।</p>
@@ -711,7 +723,7 @@ function showApp() {
 function switchTab(name) {
   var btns = document.querySelectorAll('nav.tabs button');
   btns.forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === name); });
-  ['write', 'list', 'backup', 'hide', 'dashboard', 'messages', 'tabnames'].forEach(function (t) {
+  ['write', 'list', 'backup', 'hide', 'dashboard', 'update', 'messages', 'tabnames'].forEach(function (t) {
     $('panel-' + t).hidden = t !== name;
   });
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -720,7 +732,7 @@ function switchTab(name) {
   if (name === 'hide') {
     loadHidden().then(loadRemoveData).catch(function (e) { toast(e.message, true); });
   }
-  if (name === 'dashboard') loadDashboard().catch(function (e) { toast(e.message, true); });
+  if (name === 'dashboard' || name === 'update') loadDashboard().catch(function (e) { toast(e.message, true); });
   if (name === 'messages') loadMessages().catch(function (e) { toast(e.message, true); });
   if (name === 'tabnames') loadTabLabels().catch(function (e) { toast(e.message, true); });
 }
@@ -1514,8 +1526,7 @@ async function loadDashboard() {
   $('dashNote').textContent = missing
     ? '⚠️ হিসাবের table এখনো তৈরি হয়নি — Supabase SQL Editor-এ নতুন setup.sql আবার Run করো। ' +
       'Online user-এর data অ্যাপের পরের version থেকে আসবে।'
-    : 'Online = শেষ ৩ মিনিটে অ্যাপ খোলা ছিল। কে কোথা থেকে online, নিচের list-এ দেখো; ' +
-      'download গোনা হবে নিচের link থেকে।';
+    : 'Online = শেষ ৩ মিনিটে অ্যাপ খোলা ছিল।';
   loadOnlineList().catch(function () { });
   try {
     var rows = await api('/rest/v1/app_settings?select=value&key=eq.apk_url');
