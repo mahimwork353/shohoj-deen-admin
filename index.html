@@ -80,6 +80,9 @@
   .item .actions .wide{grid-column:1/-1}
   .empty{color:#cdeeda;font-size:16.5px;line-height:1.8;padding:16px 2px;text-align:center}
   .note{font-size:15.5px;color:#cdeeda;line-height:1.85}
+  .formmsg{font-size:16px;line-height:1.8;margin:10px 0 0;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.25)}
+  .formmsg.ok{border-color:#7be0a3;color:#d8ffe6}
+  .formmsg.bad{border-color:#ff9a9a;color:#ffe1e1}
   .note code,code.key{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.2);border-radius:7px;
     padding:1px 7px;font-size:14.5px;color:#fde68a;font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;display:inline-block}
   .count{color:#f5c04e;font-weight:700;font-size:18px}
@@ -192,7 +195,7 @@
 
   <!-- ============ LOGIN ============ -->
   <section id="loginView">
-    <div class="card">
+    <div class="card" id="loginCard">
       <h2>🔐 ভিতরে ঢোকো</h2>
       <p class="sub">শুধু তুমিই ঢুকতে পারবে। তোমার Email আর গোপন নম্বর দাও।</p>
       <form id="loginForm">
@@ -205,12 +208,30 @@
         </div>
         <button type="submit" class="btn-main" id="loginBtn">🔓 ঢোকো</button>
       </form>
+      <button type="button" class="btn-ghost" id="forgotBtn" style="width:100%;margin-top:10px">❓ গোপন নম্বর ভুলে গেছি</button>
+      <div id="forgotBox" hidden>
+        <p class="note" style="margin-top:12px">তোমার email-এ একটা link যাবে। Email খুলে link-এ চাপ দিয়ে নতুন গোপন নম্বর বসাও।</p>
+        <label for="forgotEmail">📧 তোমার Email</label>
+        <input id="forgotEmail" type="email" autocomplete="username" placeholder="তোমার admin email">
+        <button type="button" class="btn-main" id="sendResetBtn" style="margin-top:10px">✉️ নতুন গোপন নম্বর বানানোর link পাঠাও</button>
+        <p class="formmsg" id="forgotMsg" hidden></p>
+      </div>
       <details class="fold"><summary>❓ ঢুকতে পারছ না?</summary>
       <p class="note" style="margin-top:6px">
         Account এখনো বানানো না থাকলে: Supabase Dashboard → <b>Authentication → Users → Add user</b>
         দিয়ে নিজের email ও password বানিয়ে নাও। তারপর এখানে সেই email/password দিয়ে login করো।
         Password কারো সঙ্গে share করো না।
       </p></details>
+    </div>
+    <div class="card" id="resetCard" hidden>
+      <h2>🔑 নতুন গোপন নম্বর বসাও</h2>
+      <p class="sub">নতুন গোপন নম্বরটা দুইবার লেখো, তারপর নিচের button-এ চাপ দাও।</p>
+      <label for="newPassword">🔑 নতুন গোপন নম্বর</label>
+      <input id="newPassword" type="password" autocomplete="new-password" placeholder="কমপক্ষে ৬ অক্ষর">
+      <label for="newPassword2">🔑 আবার একই গোপন নম্বর</label>
+      <input id="newPassword2" type="password" autocomplete="new-password" placeholder="আবার লেখো">
+      <button type="button" class="btn-main" id="saveNewPassBtn" style="margin-top:10px">✅ নতুন গোপন নম্বর বসাও</button>
+      <p class="formmsg" id="resetMsg" hidden></p>
     </div>
   </section>
 
@@ -463,6 +484,7 @@ Calendar-এ সরকারি ছুটি — কোন তারিখে �
 var SUPABASE_URL = 'https://qdepgqhndhgrgzpyodup.supabase.co';
 var SUPABASE_KEY = 'sb_publishable_snOdZAmm23Fq0_QrpgdRyA_NvskeG-9';
 var SESSION_KEY = 'shohoj-deen-admin-session';
+var recoveryToken = null;   // email link থেকে এলে এখানে থাকে
 
 /* ================= Section ও দোয়ার বিভাগ =================
    বিভাগের নাম ও order অ্যাপের asset-এর cat নামের হুবহু একই।
@@ -717,6 +739,101 @@ function showApp() {
   $('appView').hidden = false;
   $('userBar').hidden = false;
   $('userEmail').textContent = session && session.email ? '👤 ' + session.email : '';
+}
+
+/* ================= গোপন নম্বর ভুলে গেলে ================= */
+function formMsg(id, text, ok) {
+  var m = $(id);
+  m.hidden = false;
+  m.textContent = text;
+  m.className = 'formmsg ' + (ok ? 'ok' : 'bad');
+}
+function toggleForgot() {
+  var box = $('forgotBox');
+  box.hidden = !box.hidden;
+  if (!box.hidden) {
+    if (!$('forgotEmail').value) $('forgotEmail').value = $('loginEmail').value.trim();
+    $('forgotEmail').focus();
+  }
+}
+async function sendResetLink() {
+  var email = $('forgotEmail').value.trim();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    formMsg('forgotMsg', 'Email-টা ঠিক করে লেখো। যেমন: name@gmail.com', false);
+    return;
+  }
+  var btn = $('sendResetBtn');
+  btn.disabled = true; btn.textContent = 'পাঠাচ্ছি…';
+  try {
+    var res = await fetch(SUPABASE_URL + '/auth/v1/recover?redirect_to=' +
+      encodeURIComponent(location.origin + location.pathname), {
+      method: 'POST',
+      headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email })
+    });
+    if (res.status === 429) {
+      formMsg('forgotMsg', 'একটু বেশি চেষ্টা হয়ে গেছে। কিছুক্ষণ পরে আবার চেষ্টা করো।', false);
+      return;
+    }
+    /* email আছে কিনা বলা হয় না — সবার জন্য একই message */
+    formMsg('forgotMsg', '✅ যদি এই email-এ account থাকে, নতুন গোপন নম্বর বানানোর link পাঠানো হয়েছে। Email খুলে link-এ চাপ দাও। Link না পেলে spam/junk folder-ও দেখো।', true);
+  } catch (e) {
+    formMsg('forgotMsg', 'Internet connection পাওয়া যাচ্ছে না। Connection ঠিক করে আবার চেষ্টা করো।', false);
+  } finally {
+    btn.disabled = false; btn.textContent = '✉️ নতুন গোপন নম্বর বানানোর link পাঠাও';
+  }
+}
+async function saveNewPassword() {
+  var p1 = $('newPassword').value;
+  var p2 = $('newPassword2').value;
+  if (p1.length < 6) { formMsg('resetMsg', 'গোপন নম্বর কমপক্ষে ৬ অক্ষরের হতে হবে।', false); return; }
+  if (p1 !== p2) { formMsg('resetMsg', 'দুইবার একই গোপন নম্বর লেখো। দুটো মিলছে না।', false); return; }
+  if (!recoveryToken) { formMsg('resetMsg', 'Link-এর মেয়াদ শেষ হয়ে গেছে। আবার নতুন link পাঠাও।', false); return; }
+  var btn = $('saveNewPassBtn');
+  btn.disabled = true; btn.textContent = 'বসাচ্ছি…';
+  try {
+    var res = await fetch(SUPABASE_URL + '/auth/v1/user', {
+      method: 'PUT',
+      headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + recoveryToken,
+                 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: p1 })
+    });
+    if (!res.ok) {
+      formMsg('resetMsg', 'হলো না। Link-এর মেয়াদ শেষ হয়ে থাকতে পারে। আবার নতুন link পাঠিয়ে চেষ্টা করো।', false);
+      return;
+    }
+    recoveryToken = null;
+    $('newPassword').value = ''; $('newPassword2').value = '';
+    $('resetCard').hidden = true;
+    $('loginCard').hidden = false;
+    showLogin();
+    toast('✅ হয়ে গেছে, এখন ভিতরে ঢোকো।');
+  } catch (e) {
+    formMsg('resetMsg', 'Internet connection পাওয়া যাচ্ছে না। Connection ঠিক করে আবার চেষ্টা করো।', false);
+  } finally {
+    btn.disabled = false; btn.textContent = '✅ নতুন গোপন নম্বর বসাও';
+  }
+}
+/* email link থেকে ফিরে এলে: #access_token=...&type=recovery */
+function checkRecoveryLink() {
+  if (!location.hash || location.hash.length < 2) return false;
+  var h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('error') || h.get('error_code')) {
+    history.replaceState(null, '', location.pathname + location.search);
+    showLogin();
+    toast('Link-এর মেয়াদ শেষ হয়ে গেছে। "গোপন নম্বর ভুলে গেছি" চেপে আবার নতুন link পাঠাও।', true);
+    return true;
+  }
+  if (h.get('type') === 'recovery' && h.get('access_token')) {
+    recoveryToken = h.get('access_token');
+    history.replaceState(null, '', location.pathname + location.search);
+    showLogin();
+    $('loginCard').hidden = true;
+    $('resetCard').hidden = false;
+    $('newPassword').focus();
+    return true;
+  }
+  return false;
 }
 
 /* ================= Tabs ================= */
@@ -1912,6 +2029,9 @@ function bindEvents() {
     $('togglePass').textContent = show ? 'লুকাও' : 'দেখো';
   });
   $('logoutBtn').addEventListener('click', doLogout);
+  $('forgotBtn').addEventListener('click', toggleForgot);
+  $('sendResetBtn').addEventListener('click', sendResetLink);
+  $('saveNewPassBtn').addEventListener('click', saveNewPassword);
 
   document.querySelectorAll('nav.tabs button').forEach(function (b) {
     b.addEventListener('click', function () { switchTab(b.getAttribute('data-tab')); });
@@ -2085,6 +2205,7 @@ function bindEvents() {
   if (/[?&]dl=1(&|$)/.test(location.search)) { handleDownloadRedirect(); return; }
   buildSelects();
   bindEvents();
+  if (checkRecoveryLink()) return;
   if (session && session.access_token) {
     if (session.expires_at && session.expires_at < Date.now() + 60000) {
       var ok = await refreshSession();
