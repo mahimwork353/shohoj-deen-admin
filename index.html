@@ -317,6 +317,53 @@
   #panel-dashboard .graphcard{background:transparent;border:0;box-shadow:none;margin:6px 0 0;padding:10px 2px 4px}
   #loginView .card{background:radial-gradient(130% 160% at 50% 115%,#2563eb 0%,#123a8f 34%,#0a1e4d 62%,#020617 100%);
     box-shadow:0 18px 48px rgba(2,6,23,.7),0 22px 44px -18px rgba(59,130,246,.9),inset 0 1px 0 rgba(255,255,255,.14)}
+
+  /* chhobir rong hubuhu: puro page garho nil-kalo, sobuj kinara nai (user 2026-12-30) */
+  html{background:#020617}
+  body{background:radial-gradient(120% 55% at 50% 108%,rgba(37,99,235,.95) 0%,rgba(37,99,235,.45) 32%,rgba(2,6,23,0) 68%),linear-gradient(180deg,#020617 0%,#030b24 52%,#06153d 100%);background-attachment:fixed;color:#eaf2ff}
+  header h1{color:#ffffff;text-shadow:0 0 24px rgba(59,130,246,.75)}
+  header p{color:#a9c3e8}
+  nav.tabs{background:linear-gradient(180deg,rgba(2,6,23,.96) 82%,rgba(2,6,23,0))}
+  .navgroup{color:#a9c3e8}
+  #loginView .card,#panel-dashboard .card,.graphcard{
+    background:
+      linear-gradient(rgba(125,180,255,.055) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(125,180,255,.055) 1px,transparent 1px),
+      radial-gradient(130% 95% at 50% 118%,#2563eb 0%,#1746b8 26%,#0a1e4d 55%,#020617 100%);
+    background-size:34px 34px,34px 34px,100% 100%;
+    border:1.5px solid rgba(125,180,255,.42);color:#ffffff;
+    box-shadow:0 24px 60px rgba(0,0,0,.65),0 30px 55px -22px rgba(59,130,246,.95),inset 0 1px 0 rgba(255,255,255,.16)}
+  #panel-dashboard .graphcard{background:transparent;border:0;box-shadow:none}
+  #loginView .card .sub,#panel-dashboard .card .sub,.graphcard .glbl,#panel-dashboard .stat .lbl{color:#a9c3e8}
+  .graphcard .gline,.loginwave .wline{stroke:#7db4ff;filter:drop-shadow(0 0 7px rgba(125,180,255,.95)) drop-shadow(0 14px 22px rgba(37,99,235,.75))}
+  .graphcard .gline{stroke-dasharray:1400;stroke-dashoffset:1400;animation:drawLine 2.3s .35s cubic-bezier(.4,0,.2,1) forwards}
+  .graphcard .gdot,.loginwave .wdot{fill:#eaf6ff;stroke:#7db4ff;stroke-width:2.5;filter:drop-shadow(0 0 12px rgba(125,180,255,1)) drop-shadow(0 0 26px rgba(59,130,246,.9))}
+
+  /* video-r moto sposhto animation: vese otha + tilt + glow, dhape dhape */
+  @keyframes riseIn{0%{opacity:0;transform:perspective(1000px) translateY(72px) rotateX(14deg) rotate(-1.4deg) scale(.935)}
+    55%{opacity:1;transform:perspective(1000px) translateY(-8px) rotateX(-2.4deg) rotate(.35deg) scale(1.008)}
+    78%{transform:perspective(1000px) translateY(3px) rotateX(1deg) scale(.998)}
+    100%{opacity:1;transform:perspective(1000px) translateY(0) rotateX(0) rotate(0) scale(1)}}
+  @keyframes childIn{0%{opacity:0;transform:translateY(26px)}100%{opacity:1;transform:translateY(0)}}
+  @keyframes glowGrow{0%{box-shadow:0 6px 18px rgba(0,0,0,.35)}
+    55%{box-shadow:0 28px 70px rgba(0,0,0,.6),0 34px 70px -18px rgba(59,130,246,1),0 0 46px rgba(125,180,255,.55)}
+    100%{box-shadow:0 24px 60px rgba(0,0,0,.65),0 30px 55px -22px rgba(59,130,246,.95),inset 0 1px 0 rgba(255,255,255,.16)}}
+  .card,nav.tabs button,.stat{animation:riseIn 1.25s cubic-bezier(.22,.9,.28,1) both}
+  #loginView .card{animation:riseIn 1.35s cubic-bezier(.22,.9,.28,1) both,glowGrow 2.4s ease-out both;transform-origin:50% 100%}
+  #loginView .card>*{animation:childIn .8s cubic-bezier(.22,.9,.28,1) both}
+  #loginView .card>*:nth-child(1){animation-delay:.25s}#loginView .card>*:nth-child(2){animation-delay:.38s}
+  #loginView .card>*:nth-child(3){animation-delay:.55s}#loginView .card>*:nth-child(4){animation-delay:.95s}
+  #loginView .card>*:nth-child(5){animation-delay:1.08s}#loginView .card>*:nth-child(6){animation-delay:1.2s}
+  #loginView .card>*:nth-child(7){animation-delay:1.32s}#loginView .card>*:nth-child(8){animation-delay:1.44s}
+  #loginView .card>*:nth-child(9){animation-delay:1.56s}#loginView .card>*:nth-child(10){animation-delay:1.68s}
+  #loginView .card>*:nth-child(n+11){animation-delay:1.8s}
+  .loginwave .wline{stroke-dasharray:700;stroke-dashoffset:700;animation:drawLine 2.1s .55s cubic-bezier(.4,0,.2,1) forwards}
+  .graphcard{animation:riseIn 1.3s cubic-bezier(.22,.9,.28,1) both,glowGrow 2.4s ease-out both;transform-origin:50% 100%}
+  nav.tabs button:nth-child(2){animation-delay:.1s}nav.tabs button:nth-child(3){animation-delay:.2s}
+  nav.tabs button:nth-child(4){animation-delay:.3s}nav.tabs button:nth-child(5){animation-delay:.4s}
+  nav.tabs button:nth-child(6){animation-delay:.5s}nav.tabs button:nth-child(7){animation-delay:.6s}
+  nav.tabs button:nth-child(8){animation-delay:.7s}
+  @media (prefers-reduced-motion:reduce){.card,nav.tabs button,.stat,.graphcard,#loginView .card,#loginView .card>*,.graphcard .gline,.loginwave .wline{animation:none;stroke-dashoffset:0}}
 </style>
 </head>
 <body>
